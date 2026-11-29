@@ -84,9 +84,7 @@ export function registerBackgroundListeners() {
 
     } else if (request.type === 'findElements') {
       findElementsOnPage()
-        .then(result => {
-          sendResponse(result);
-        })
+        .then(sendResponse)
         .catch(error => {
           console.error("Unexpected error calling findElementsOnPage:", error);
           sendResponse({ success: false, error: error.message });

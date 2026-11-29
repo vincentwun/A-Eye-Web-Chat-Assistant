@@ -150,9 +150,7 @@ export class VoiceController {
         } else if (context === 'prompt response') {
             speakMessage = 'Microphone access not granted.';
         } else if (context === 'prompt request attempt') {
-            if (errorMessage.includes("Could not establish connection") || errorMessage.includes("Cannot access contents of url") || errorMessage.includes("Frame with ID")) {
-                speakMessage = 'Please try turning on Voice Input on a valid website.';
-            } else if (errorMessage.includes("Script inject failed")) {
+            if (errorMessage.includes("Could not establish connection") || errorMessage.includes("Cannot access contents of url") || errorMessage.includes("Frame with ID") || errorMessage.includes("Script inject failed")) {
                 speakMessage = 'Please try turning on Voice Input on a valid website.';
             } else if (errorMessage.includes("Could not find active tab")) {
                 speakMessage = 'No active tab.';

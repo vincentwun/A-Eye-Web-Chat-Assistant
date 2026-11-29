@@ -24,15 +24,14 @@ export class ContentExtractor {
       }
 
       const executionFunction = () => {
+        const fallback = (error: string) => {
+          const content = document.body ? document.body.innerText : '';
+          return { success: !!content, content: content || null, method: 'Fallback', error };
+        };
+
         if (typeof Readability === 'undefined') {
           console.warn("Readability library not found in content script, falling back to body.innerText");
-          const fallbackContent = document.body ? document.body.innerText : '';
-          return {
-            success: !!fallbackContent,
-            content: fallbackContent || null,
-            method: 'Fallback',
-            error: 'Readability library not found.'
-          };
+          return fallback('Readability library not found.');
         }
         try {
           const documentClone = document.cloneNode(true);
@@ -41,13 +40,7 @@ export class ContentExtractor {
 
           if (!article || !article.textContent) {
             console.warn("Readability could not parse meaningful content, falling back to body.innerText");
-            const fallbackContent = document.body ? document.body.innerText : '';
-            return {
-              success: !!fallbackContent,
-              content: fallbackContent || null,
-              method: 'Fallback',
-              error: 'Readability could not parse meaningful content.'
-            };
+            return fallback('Readability could not parse meaningful content.');
           }
 
           return {
@@ -58,13 +51,7 @@ export class ContentExtractor {
           };
         } catch (error) {
           console.error("Error during Readability parsing:", error);
-          const fallbackContent = document.body ? document.body.innerText : '';
-          return {
-            success: !!fallbackContent,
-            content: fallbackContent || null,
-            method: 'Fallback',
-            error: `Readability parsing error: ${(error as Error).message}`
-          };
+          return fallback(`Readability parsing error: ${(error as Error).message}`);
         }
       };
 

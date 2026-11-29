@@ -411,10 +411,6 @@ export class AIScreenReader {
         const errorMessage = detail ? `${userFriendlyMessage}: ${detail}` : userFriendlyMessage;
         this.appendMessage('system', `Error: ${errorMessage}`);
         this.voiceController.speakText(`Error. ${errorMessage}`);
-        this.resetStateAfterError();
-    }
-
-    resetStateAfterError() {
         this.setProcessing(false);
     }
 

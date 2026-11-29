@@ -70,16 +70,8 @@ export class TTSController {
                 }
 
                 if (!foundVoice) {
-                    console.warn(`No specific voice found for ${targetLang}. Trying system default.`);
-                    foundVoice = this.voices.find(voice => voice.lang === targetLang && voice.default);
-                }
-
-                if (!foundVoice) {
                     console.warn(`No suitable voice for ${targetLang}. Falling back to en-US.`);
                     foundVoice = this.voices.find(voice => voice.lang === 'en-US');
-                    if (!foundVoice) {
-                        foundVoice = this.voices.find(voice => voice.lang === 'en-US' && voice.default);
-                    }
                 }
 
                 if (!foundVoice) {

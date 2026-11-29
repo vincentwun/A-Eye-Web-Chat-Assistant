@@ -87,8 +87,6 @@ export class ApiService {
                 if (mimeTypeMatch) {
                     mimeType = mimeTypeMatch[1];
                 }
-            } else {
-                imageDataUrl = null;
             }
         }
 

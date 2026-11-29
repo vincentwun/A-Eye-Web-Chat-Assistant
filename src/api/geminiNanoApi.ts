@@ -67,22 +67,19 @@ export async function sendGeminiNanoRequest(_apiConfig: unknown, standardMessage
         }
 
         let session;
-        let reply;
-
         const nano = globalThis as NanoGlobal;
         if (nano.ai?.canCreateTextSession) {
             const state = await nano.ai.canCreateTextSession();
             if (state === 'readily') {
                 session = await nano.ai.createTextSession(sessionOptions);
-                reply = await session.prompt(payload);
-                session.destroy();
-                return reply;
             } else {
                 console.warn(`Gemini Nano not readily available in sidepanel (state: ${state}). Falling back to injection.`);
             }
         } else if (nano.LanguageModel?.create) {
             session = await nano.LanguageModel.create(sessionOptions);
-            reply = await session.prompt(payload);
+        }
+        if (session) {
+            const reply = await session.prompt(payload);
             session.destroy();
             return reply;
         }

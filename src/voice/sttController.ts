@@ -44,9 +44,7 @@ export class STTController {
         }
 
         if (this.recognition) {
-            if (this.active) {
-                this.stop();
-            }
+            if (this.active) this.stop();
         } else {
             console.log(`Initializing STT with language: ${targetSttLang}`);
             this.recognition = new SpeechRecognitionAPI();

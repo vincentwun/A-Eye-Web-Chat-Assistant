@@ -17,15 +17,6 @@ function findAllInteractableElements() {
     while (parent && parent !== document.body) {
       const parentStyle = window.getComputedStyle(parent);
       if (parentStyle.display === 'none') return false;
-      if (parentStyle.overflow === 'hidden' || parentStyle.overflowX === 'hidden' || parentStyle.overflowY === 'hidden') {
-        const parentRect = parent.getBoundingClientRect();
-        if (parentRect.width > 0 && parentRect.height > 0) {
-          const elementCenterY = rect.top + rect.height / 2;
-          const elementCenterX = rect.left + rect.width / 2;
-          if (elementCenterY < parentRect.top || elementCenterY > parentRect.bottom || elementCenterX < parentRect.left || elementCenterX > parentRect.right) {
-          }
-        }
-      }
       parent = parent.parentElement;
     }
     return true;
@@ -74,13 +65,10 @@ function findAllInteractableElements() {
 
   const selectors = ['a[href]', 'button:not([disabled])', 'input:not([type="hidden"]):not([disabled])', 'textarea:not([disabled])', 'select:not([disabled])', '[role="button"]:not([aria-disabled="true"])', '[role="link"]:not([aria-disabled="true"])', '[role="menuitem"]:not([aria-disabled="true"])', '[role="checkbox"]:not([aria-disabled="true"])', '[role="radio"]:not([aria-disabled="true"])', '[role="tab"]:not([aria-disabled="true"])', '[role="option"]:not([aria-disabled="true"])', '[role="combobox"]:not([aria-disabled="true"])', '[role="textbox"]:not([aria-disabled="true"])', '[role="searchbox"]:not([aria-disabled="true"])', '[role="listbox"]:not([aria-disabled="true"])', '[role="switch"]:not([aria-disabled="true"])', '[role="slider"]:not([aria-disabled="true"])', '[role="spinbutton"]:not([aria-disabled="true"])', '[role="treeitem"]:not([aria-disabled="true"])', '[onclick]:not(body):not(html):not(div)', '[contenteditable="true"]:not([aria-disabled="true"])', 'details summary'];
   const interactableElements: Array<{ tagName: string; selector: string | null; text: string; type?: string; role?: string; value?: string; name?: string }> = [];
-  const uniqueElements = new Set<Element>();
   document.querySelectorAll<HTMLElement & HTMLInputElement & HTMLSelectElement>(selectors.join(', ')).forEach(element => {
-    if (uniqueElements.has(element)) return;
     const isDisabled = element.disabled || element.getAttribute('aria-disabled') === 'true';
     if (isDisabled) return;
     if (!isVisible(element)) return;
-    uniqueElements.add(element);
     const tagName = element.tagName.toLowerCase();
     const selector = generateSelector(element);
     let textContent = '';
@@ -116,15 +104,8 @@ function findAllInteractableElements() {
 export async function findElementsOnPage() {
   try {
     const tab = await getCurrentTab();
-    if (!tab || !tab.id) {
-      throw new Error("Could not get active tab ID for finding elements.");
-    }
     const elements = await executeScriptOnTab(tab.id, findAllInteractableElements);
-    if (elements && Array.isArray(elements)) {
-      return { success: true, elements: elements };
-    } else {
-      return { success: true, elements: [] };
-    }
+    return { success: true, elements: Array.isArray(elements) ? elements : [] };
   } catch (error: any) {
     return { success: false, error: `Error finding elements: ${error.message}` };
   }

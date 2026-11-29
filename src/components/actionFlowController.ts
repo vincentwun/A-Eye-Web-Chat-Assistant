@@ -52,9 +52,7 @@ export class ActionFlowController {
 
       if (response && response.success && Array.isArray(response.elements)) {
         const elements = response.elements;
-        const elementCount = elements.length;
-
-        if (elementCount === 0) {
+        if (elements.length === 0) {
           this.appendMessage('assistant', "I couldn't find any interactable elements on the page.");
           if (this.voiceController) this.voiceController.speakText("No interactable elements found.");
           this.setProcessing(false);
@@ -72,10 +70,8 @@ export class ActionFlowController {
         const payload = { prompt: promptForLLM };
         const apiConfig = this.getApiConfig();
         const historyToSend = this.getHistoryToSend('jsonGeneration');
-        const systemPrompt = null;
-
         const llmResponseContent = await this.apiService.sendRequest(
-          apiConfig, historyToSend, payload, null, systemPrompt
+          apiConfig, historyToSend, payload, null, null
         );
 
         await this.handleResponse(llmResponseContent);
