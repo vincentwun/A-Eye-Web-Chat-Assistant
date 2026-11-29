@@ -188,8 +188,7 @@ try {
       for (const [radio, visible, hidden] of [
         ['cloud-select-gemini', 'gemini-api-key-container', 'proxy-url-container'],
         ['cloud-select-gateway', 'proxy-url-container', 'gemini-api-key-container'],
-        ['cloud-select-mistral', 'mistral-api-key-container', 'azure-foundry-container'],
-        ['cloud-select-azure-foundry', 'azure-foundry-container', 'mistral-api-key-container'],
+        ['cloud-select-mistral', 'mistral-api-key-container', 'gemini-api-key-container'],
         ['local-select-ollama', 'ollama-model-container', 'lmstudio-model-container'],
         ['local-select-lmstudio', 'lmstudio-model-container', 'vllm-url-container'],
         ['local-select-vllm', 'vllm-url-container', 'ollama-model-container'],

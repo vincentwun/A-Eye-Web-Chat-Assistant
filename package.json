@@ -25,10 +25,14 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.0.0",
     "@google/genai": "^3.6.1",
+    "@lmstudio/sdk": "^2.1.0",
+    "@mistralai/mistralai": "^1.15.1",
     "@mozilla/readability": "^0.6.0",
     "dompurify": "^3.5.0",
     "highlight.js": "^11.11.1",
     "marked": "^16.1.2",
+    "ollama": "^0.6.4",
+    "process": "^0.11.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

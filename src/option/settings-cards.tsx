@@ -86,11 +86,6 @@ export function CloudSettings() {
                 label: "Vertex AI",
               },
               {
-                id: "cloud-select-azure-foundry",
-                value: "azure-foundry",
-                label: "AI Foundry",
-              },
-              {
                 id: "cloud-select-mistral",
                 value: "mistral",
                 label: "Mistral",
@@ -98,6 +93,9 @@ export function CloudSettings() {
             ]}
           />
         </div>
+        {!["gemini", "gateway", "mistral"].includes(data.cloud) && (
+          <p>Previously selected cloud service is no longer supported. Select a service to continue.</p>
+        )}
         <div id="cloud-settings-container">
           <div
             id="proxy-url-container"
@@ -194,56 +192,6 @@ export function CloudSettings() {
               <option value="pixtral-large-latest">Pixtral Large</option>
               <option value="mistral-medium-latest">Mistral Medium</option>
             </select>
-          </div>
-          <div
-            id="azure-foundry-container"
-            className={visible.azure ? "" : "hidden"}
-          >
-            <div className="form-group">
-              <label htmlFor="apim-endpoint-input">APIM Endpoint</label>
-              <input
-                type="text"
-                id="apim-endpoint-input"
-                data-storage-key="apimEndpoint"
-                data-storage-type="settings"
-                defaultValue={fieldValue(data, "settings", "apimEndpoint")}
-                placeholder="Enter your APIM Endpoint URL"
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="apim-subscription-key-input">
-                APIM Subscription Key
-              </label>
-              <input
-                type="password"
-                id="apim-subscription-key-input"
-                data-storage-key="apimSubscriptionKey"
-                data-storage-type="settings"
-                defaultValue={fieldValue(
-                  data,
-                  "settings",
-                  "apimSubscriptionKey",
-                )}
-                placeholder="Enter your APIM Subscription Key"
-              />
-            </div>
-            <div className="form-group">
-              <label htmlFor="azure-foundry-model-name-input">
-                AI Foundry Model Name
-              </label>
-              <input
-                type="text"
-                id="azure-foundry-model-name-input"
-                data-storage-key="azureFoundryModelName"
-                data-storage-type="settings"
-                defaultValue={fieldValue(
-                  data,
-                  "settings",
-                  "azureFoundryModelName",
-                )}
-                placeholder="Enter your model deployment name"
-              />
-            </div>
           </div>
         </div>
       </div>

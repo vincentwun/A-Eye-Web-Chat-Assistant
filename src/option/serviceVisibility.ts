@@ -4,7 +4,6 @@ export function cloudVisibility(service: string) {
     geminiKey: service === 'gemini',
     geminiModel: service === 'gemini' || service === 'gateway',
     mistral: service === 'mistral',
-    azure: service === 'azure-foundry',
   };
 }
 

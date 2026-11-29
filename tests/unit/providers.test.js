@@ -1,10 +1,8 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendLmstudioRequest } from '../../src/api/lmstudioApi.ts';
 import { sendVllmRequest } from '../../src/api/vllmApi.ts';
 import { sendGeminiRequest } from '../../src/api/geminiApi.ts';
 import { sendMistralRequest } from '../../src/api/mistralApi.ts';
-import { sendAzureFoundryRequest } from '../../src/api/azureFoundryApi.ts';
 import { sendGeminiNanoRequest } from '../../src/api/geminiNanoApi.ts';
 
 const originalFetch = globalThis.fetch;
@@ -18,9 +16,13 @@ afterEach(() => {
 function fetchReply(body, options = {}) {
   const requests = [];
   globalThis.fetch = async (url, init) => {
-    requests.push({ url, ...init, body: JSON.parse(init.body) });
+    if (url instanceof Request) {
+      requests.push({ url: url.url, headers: Object.fromEntries(url.headers), body: await url.clone().json() });
+    } else {
+      requests.push({ url, ...init, body: JSON.parse(init.body) });
+    }
     const status = options.status ?? (options.ok === false ? 500 : 200);
-    const response = new Response(JSON.stringify(body), { status, statusText: options.statusText });
+    const response = new Response(JSON.stringify(body), { status, statusText: options.statusText, headers: { 'content-type': 'application/json' } });
     if (options.text) response.text = options.text;
     return response;
   };
@@ -28,7 +30,6 @@ function fetchReply(body, options = {}) {
 }
 
 for (const provider of [
-  { name: 'LM Studio', send: sendLmstudioRequest, config: { lmstudioModelName: 'model' }, url: 'http://localhost:1234/v1/chat/completions' },
   { name: 'vLLM', send: sendVllmRequest, config: { localApiUrl: 'http://localhost:8000', vllmModelName: 'model' }, url: 'http://localhost:8000/v1/chat/completions' },
 ]) {
   test(`${provider.name} formats messages and returns the completion`, async () => {
@@ -53,7 +54,7 @@ for (const provider of [
   test(`${provider.name} preserves its handling of empty completion content`, async () => {
     fetchReply({ choices: [{ message: { content: '' } }] });
     const result = await provider.send(provider.config, [{ role: 'user', content: 'x' }]);
-    assert.equal(result, provider.name === 'LM Studio' ? '' : 'Error: Could not parse vLLM response.');
+    assert.equal(result, 'Error: Could not parse vLLM response.');
   });
 }
 
@@ -109,18 +110,19 @@ for (const method of ['direct', 'proxy']) {
 }
 
 test('Mistral uses conversations for text and includes references', async () => {
-  const requests = fetchReply({ outputs: [{ type: 'message.output', content: [{ type: 'text', text: 'answer' }, { type: 'tool_reference', title: 'Site', url: 'https://example.invalid' }] }] });
+  const requests = fetchReply({ object: 'conversation.response', conversation_id: 'conv', usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 }, outputs: [{ type: 'message.output', role: 'assistant', content: [{ type: 'text', text: 'answer' }, { type: 'tool_reference', tool: 'web_search_premium', title: 'Site', url: 'https://example.invalid' }] }] });
   const answer = await sendMistralRequest({ mistralApiKey: 'fake', mistralModelName: 'model' }, [{ role: 'system', content: 'system' }, { role: 'user', content: 'question' }]);
   assert.equal(requests[0].url, 'https://api.mistral.ai/v1/conversations');
-  assert.equal(requests[0].headers.Authorization, 'Bearer fake');
+  assert.equal(requests[0].headers.authorization, 'Bearer fake');
   assert.equal(requests[0].body.instructions, 'system');
   assert.match(answer, /answer[\s\S]*\[Site\]\(https:\/\/example\.invalid\)/);
 });
 test('Mistral uses chat completions for images', async () => {
-  const requests = fetchReply({ choices: [{ message: { content: 'answer' } }] });
+  const requests = fetchReply({ id: 'id', object: 'chat.completion', model: 'model', created: 1, usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 }, choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'answer' } }] });
   assert.equal(await sendMistralRequest({ mistralApiKey: 'fake', mistralModelName: 'model' }, [{ role: 'user', content: 'describe', images: ['abc'] }], 'image/png'), 'answer');
   assert.match(requests[0].url, /chat\/completions$/);
-  assert.deepEqual(requests[0].headers, { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer fake' });
+  assert.equal(requests[0].headers.authorization, 'Bearer fake');
+  assert.match(requests[0].headers['content-type'], /application\/json/);
   assert.deepEqual(requests[0].body.messages[0].content[1], { type: 'image_url', image_url: 'data:image/png;base64,abc' });
 });
 test('Mistral preserves endpoint-specific errors and status fallback', async () => {
@@ -137,23 +139,6 @@ test('Mistral validates configuration and handles API errors', async () => {
   await assert.rejects(sendMistralRequest({ mistralApiKey: 'fake', mistralModelName: 'x' }, [{ role: 'user', content: 'x' }]), /denied/);
 });
 
-test('Azure Foundry sends APIM auth and structured input', async () => {
-  const requests = fetchReply({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'answer' }] }] });
-  const config = { apimEndpoint: 'https://example.invalid/api/', apimSubscriptionKey: 'fake', azureFoundryModelName: 'model' };
-  assert.equal(await sendAzureFoundryRequest(config, [{ role: 'user', content: 'describe', images: ['abc'] }], 'image/webp'), 'answer');
-  assert.equal(requests[0].url, 'https://example.invalid/api/responses?api-version=2025-03-01-preview');
-  assert.equal(requests[0].headers['api-key'], 'fake');
-  assert.deepEqual(requests[0].body.input[0].content[1], { type: 'input_image', image_url: 'data:image/webp;base64,abc' });
-});
-test('Azure Foundry handles missing configuration, empty output and HTTP error', async () => {
-  await assert.rejects(sendAzureFoundryRequest({}, []), /not configured/);
-  const config = { apimEndpoint: 'https://example.invalid', apimSubscriptionKey: 'fake', azureFoundryModelName: 'm' };
-  fetchReply({});
-  assert.equal(await sendAzureFoundryRequest(config, []), 'No response content received.');
-  fetchReply({}, { ok: false, status: 401, text: async () => 'denied' });
-  await assert.rejects(sendAzureFoundryRequest(config, []), /401.*denied/);
-});
-
 test('Gemini Nano uses an available direct session and destroys it', async () => {
   let destroyed = false;
   let received;
@@ -167,4 +152,13 @@ test('Gemini Nano falls back to active page and maps unavailable responses', asy
   await assert.rejects(sendGeminiNanoRequest({}, [{ role: 'user', content: 'hello' }]), /downloading/);
   chrome.tabs.query = async () => [{ id: 12, url: 'chrome://settings' }];
   await assert.rejects(sendGeminiNanoRequest({}, [{ role: 'user', content: 'hello' }]), /No suitable page/);
+});
+
+test('Mistral HTTP errors retain the provider status for callers', async () => {
+  fetchReply({ message: 'invalid key' }, { status: 401 });
+  await assert.rejects(sendMistralRequest({ mistralApiKey: 'fake', mistralModelName: 'model' }, [{ role: 'user', content: 'hello' }]), error => {
+    assert.equal(error.statusCode, 401);
+    assert.match(error.message, /invalid key/);
+    return true;
+  });
 });

@@ -461,10 +461,14 @@ export class AIScreenReader {
 }
 
 export function initializeApp(createUIManager: (voice: VoiceController) => PanelViewModel) {
+    const initialize = () => {
+        const panel = window as Window & { aiScreenReader?: AIScreenReader };
+        if (!panel.aiScreenReader) panel.aiScreenReader = new AIScreenReader(createUIManager);
+    };
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => { if (!(window as Window & { aiScreenReader?: AIScreenReader }).aiScreenReader) (window as Window & { aiScreenReader?: AIScreenReader }).aiScreenReader = new AIScreenReader(createUIManager); });
+        document.addEventListener('DOMContentLoaded', initialize);
     } else {
-        if (!(window as Window & { aiScreenReader?: AIScreenReader }).aiScreenReader) (window as Window & { aiScreenReader?: AIScreenReader }).aiScreenReader = new AIScreenReader(createUIManager);
+        initialize();
     }
 }
 

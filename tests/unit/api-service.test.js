@@ -43,6 +43,15 @@ test('rejects empty requests and invalid modes', async () => {
   await assert.rejects(service.sendRequest({ activeApiMode: 'local', localApiMode: 'invalid' }, [], { prompt: 'hello' }), /Unsupported local API mode/);
 });
 
+test('rejects an unsupported cloud provider without sending a request', async () => {
+  let sent = false;
+  globalThis.fetch = async () => { sent = true; throw new Error('Unexpected request'); };
+  await assert.rejects(new ApiService().sendRequest(
+    { activeApiMode: 'cloud', cloudProvider: 'removed-provider' }, [], { prompt: 'hello' },
+  ), /Unsupported cloud provider/);
+  assert.equal(sent, false);
+});
+
 test('dispatches an image request to Ollama and strips reasoning from the response', async () => {
   let body;
   globalThis.fetch = async (_url, options) => {

@@ -29,9 +29,15 @@ test('rejects a missing model before making a request', async () => {
   assert.equal(called, false);
 });
 
-test('reports a provider HTTP error', async () => {
-  globalThis.fetch = async () => ({ ok: false, status: 404, statusText: 'Not Found', text: async () => '{"error":"model missing"}' });
-  await assert.rejects(sendOllamaRequest({ localMultimodalModel: 'x' }, []), /404 Not Found.*model missing/);
+test('reports the Ollama HTTP status and error detail to the caller', async () => {
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'model missing' }), {
+    status: 404, statusText: 'Not Found', headers: { 'content-type': 'application/json' },
+  });
+  await assert.rejects(sendOllamaRequest({ localMultimodalModel: 'x' }, []), error => {
+    assert.equal(error.status_code, 404);
+    assert.match(error.message, /model missing/);
+    return true;
+  });
 });
 
 for (const [body, expected] of [

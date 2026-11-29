@@ -4,7 +4,6 @@ import { sendVllmRequest } from './vllmApi.ts';
 import { sendGeminiNanoRequest } from './geminiNanoApi.ts';
 import { sendGeminiRequest } from './geminiApi.ts';
 import { sendMistralRequest } from './mistralApi.ts';
-import { sendAzureFoundryRequest } from './azureFoundryApi.ts';
 import type { defaultApiSettings } from '../option/apiRoute.ts';
 
 type ApiConfig = Partial<typeof defaultApiSettings>;
@@ -114,7 +113,7 @@ export class ApiService {
                         responseContent = await sendOllamaRequest(apiConfig, standardMessages);
                         break;
                     case 'lmstudio':
-                        responseContent = await sendLmstudioRequest(apiConfig, standardMessages);
+                        responseContent = await sendLmstudioRequest(apiConfig, standardMessages, mimeType);
                         break;
                     case 'vllm':
                         responseContent = await sendVllmRequest(apiConfig, standardMessages);
@@ -128,10 +127,10 @@ export class ApiService {
             } else if (apiConfig.activeApiMode === 'cloud') {
                 if (apiConfig.cloudProvider === 'mistral') {
                     responseContent = await sendMistralRequest(apiConfig, standardMessages, mimeType);
-                } else if (apiConfig.cloudProvider === 'azure-foundry') {
-                    responseContent = await sendAzureFoundryRequest(apiConfig, standardMessages, mimeType);
-                } else {
+                } else if (apiConfig.cloudProvider === 'gemini' || !apiConfig.cloudProvider) {
                     responseContent = await sendGeminiRequest(apiConfig, standardMessages, mimeType);
+                } else {
+                    throw new Error(`Unsupported cloud provider: ${apiConfig.cloudProvider}`);
                 }
             } else {
                 throw new Error('Invalid API mode selected.');

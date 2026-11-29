@@ -69,17 +69,6 @@ export const serviceConfigurations = {
             },
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
-        },
-        'azure-foundry': {
-            serviceName: 'AI Foundry (Azure)',
-            requiredFields: ['apimEndpoint', 'apimSubscriptionKey', 'azureFoundryModelName'],
-            labels: {
-                apimEndpoint: 'APIM Endpoint',
-                apimSubscriptionKey: 'APIM Subscription Key',
-                azureFoundryModelName: 'AI Foundry Model Name',
-            },
-            messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
-            speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
         }
     }
 };
@@ -102,10 +91,6 @@ export const defaultApiSettings = {
     gcpApiKey: '',
 
     mistralModelName: 'mistral-medium-latest',
-    mistralApiKey: '',
-
-    apimEndpoint: '',
-    apimSubscriptionKey: '',
-    azureFoundryModelName: ''
+    mistralApiKey: ''
 
 };

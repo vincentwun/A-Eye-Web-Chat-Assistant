@@ -17,10 +17,10 @@ async function base64ToBlob(dataUrl: string, mimeType = 'image/png') {
     return await res.blob();
 }
 
-async function resolveInjectionTarget(): Promise<{ tabId: number; cleanup: (() => Promise<void>) | null }> {
+async function resolveInjectionTarget(): Promise<number> {
     const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (active?.id && /^https?:/i.test(active.url || '')) {
-        return { tabId: active.id, cleanup: null };
+        return active.id;
     }
     throw new Error('No suitable page found for Gemini Nano injection. Please switch to a regular web page (http/https).');
 }
@@ -90,70 +90,66 @@ export async function sendGeminiNanoRequest(_apiConfig: unknown, standardMessage
         console.warn("Direct Gemini Nano access in sidepanel failed, falling back to injection:", e);
     }
 
-    const { tabId, cleanup } = await resolveInjectionTarget();
-    try {
-        const { payload: injectionPayload, hasImage } = await buildPromptPayload(standardMessages, true);
-        if (injectionPayload.length === 0) throw new Error("Cannot send an empty request to Gemini Nano.");
+    const tabId = await resolveInjectionTarget();
+    const { payload: injectionPayload, hasImage } = await buildPromptPayload(standardMessages, true);
+    if (injectionPayload.length === 0) throw new Error("Cannot send an empty request to Gemini Nano.");
 
-        const [{ result }] = await chrome.scripting.executeScript({
-            target: { tabId },
-            world: 'MAIN',
-            func: async (promptPayload: NanoMessage[], containsImage: boolean) => {
-                const base64ToBlobInjected = async (dataUrl: string) => {
-                    const res = await fetch(dataUrl);
-                    return await res.blob();
-                };
+    const [{ result }] = await chrome.scripting.executeScript({
+        target: { tabId },
+        world: 'MAIN',
+        func: async (promptPayload: NanoMessage[], containsImage: boolean) => {
+            const base64ToBlobInjected = async (dataUrl: string) => {
+                const res = await fetch(dataUrl);
+                return await res.blob();
+            };
 
-                try {
-                    for (const msg of promptPayload) {
-                        for (const part of msg.content) {
-                            if (part.type === 'image') {
-                                part.value = await base64ToBlobInjected(part.value as string);
-                            }
+            try {
+                for (const msg of promptPayload) {
+                    for (const part of msg.content) {
+                        if (part.type === 'image') {
+                            part.value = await base64ToBlobInjected(part.value as string);
                         }
                     }
-
-                    const sessionOptions: NanoOptions = {};
-                    if (containsImage) {
-                        sessionOptions.expectedInputs = [{ type: 'image' }];
-                    }
-
-                    let session;
-
-                    const nano = globalThis as NanoGlobal;
-                    if (nano.ai?.canCreateTextSession) {
-                        const state = await nano.ai.canCreateTextSession();
-                        if (state !== 'readily') return { error: `unavailable:${state}` };
-                        session = await nano.ai.createTextSession(sessionOptions);
-                    } else if (nano.LanguageModel?.create) {
-                        session = await nano.LanguageModel.create(sessionOptions);
-                    } else {
-                        return { error: 'no-api' };
-                    }
-
-                    const reply = await session.prompt(promptPayload);
-                    session.destroy();
-                    return { reply };
-
-                } catch (e) {
-                    return { error: e instanceof Error ? e.message : String(e) };
                 }
-            },
-            args: [injectionPayload, hasImage]
-        });
 
-        if (!result) throw new Error('Injection failed: no result.');
-        if (result.error) {
-            if (result.error.startsWith('unavailable:')) {
-                const code = result.error.split(':')[1];
-                const map: Record<string, string> = { 'no': 'Permission not granted.', 'after-download': 'Model is downloading. Try again later.' };
-                throw new Error(map[code] ?? 'Gemini Nano is not ready.');
+                const sessionOptions: NanoOptions = {};
+                if (containsImage) {
+                    sessionOptions.expectedInputs = [{ type: 'image' }];
+                }
+
+                let session;
+
+                const nano = globalThis as NanoGlobal;
+                if (nano.ai?.canCreateTextSession) {
+                    const state = await nano.ai.canCreateTextSession();
+                    if (state !== 'readily') return { error: `unavailable:${state}` };
+                    session = await nano.ai.createTextSession(sessionOptions);
+                } else if (nano.LanguageModel?.create) {
+                    session = await nano.LanguageModel.create(sessionOptions);
+                } else {
+                    return { error: 'no-api' };
+                }
+
+                const reply = await session.prompt(promptPayload);
+                session.destroy();
+                return { reply };
+
+            } catch (e) {
+                return { error: e instanceof Error ? e.message : String(e) };
             }
-            if (result.error === 'no-api') throw new Error('The page cannot access Gemini Nano API.');
-            throw new Error(result.error);
+        },
+        args: [injectionPayload, hasImage]
+    });
+
+    if (!result) throw new Error('Injection failed: no result.');
+    if (result.error) {
+        if (result.error.startsWith('unavailable:')) {
+            const code = result.error.split(':')[1];
+            const map: Record<string, string> = { 'no': 'Permission not granted.', 'after-download': 'Model is downloading. Try again later.' };
+            throw new Error(map[code] ?? 'Gemini Nano is not ready.');
         }
-        return result.reply;
-    } finally {
-        if (cleanup) await cleanup();
+        if (result.error === 'no-api') throw new Error('The page cannot access Gemini Nano API.');
+        throw new Error(result.error);
     }
+    return result.reply;
 }

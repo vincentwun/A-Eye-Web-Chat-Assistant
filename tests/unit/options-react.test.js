@@ -29,7 +29,9 @@ test('React options loads and saves existing settings, including custom models',
   let mounted;
   try {
     mounted = await import(bundle.href);
-    await new Promise(resolve => setTimeout(resolve, 30));
+    for (let attempt = 0; attempt < 100 && !document.getElementById('cloud-api-key-input'); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
     const root = document.getElementById('options-root');
     assert.equal(document.getElementById('cloud-api-key-input').value, 'secret');
     const geminiModel = document.getElementById('cloud-model-name-input');
