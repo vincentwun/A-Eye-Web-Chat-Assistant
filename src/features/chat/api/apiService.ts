@@ -7,6 +7,7 @@ import { sendMistralRequest } from './mistralApi.ts';
 import type { defaultApiSettings } from '../../settings/apiRoute.ts';
 
 type ApiConfig = Partial<typeof defaultApiSettings>;
+export type StandardMessage = { role: string; content?: string | null; images?: string[] | null };
 type ChatMessage = { role: string; content: string; images?: string[] | null };
 
 const MAX_HISTORY_MESSAGES = 10;
@@ -114,7 +115,7 @@ export class ApiService {
                         responseContent = await sendLmstudioRequest(apiConfig, standardMessages, mimeType);
                         break;
                     case 'vllm':
-                        responseContent = await sendVllmRequest(apiConfig, standardMessages);
+                        responseContent = await sendVllmRequest(apiConfig, standardMessages, mimeType);
                         break;
                     case 'gemini-nano':
                         responseContent = await sendGeminiNanoRequest(apiConfig, standardMessages);

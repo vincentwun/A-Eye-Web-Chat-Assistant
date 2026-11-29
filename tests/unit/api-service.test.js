@@ -68,3 +68,18 @@ test('dispatches an image request to Ollama and strips reasoning from the respon
     { role: 'user', content: 'describe', images: ['YWJj'] },
   ]);
 });
+
+test('dispatches vLLM image requests with their actual media type and system prompt', async () => {
+  let body;
+  globalThis.fetch = async (_url, options) => {
+    body = JSON.parse(options.body);
+    return Response.json({ choices: [{ message: { content: 'description' } }] });
+  };
+  const answer = await new ApiService().sendRequest(
+    { activeApiMode: 'local', localApiMode: 'vllm', localApiUrl: 'http://localhost:8000', vllmModelName: 'model' },
+    [], { prompt: 'describe' }, 'data:image/webp;base64,YWJj', 'system',
+  );
+  assert.equal(answer, 'description');
+  assert.deepEqual(body.messages[0], { role: 'system', content: 'system' });
+  assert.equal(body.messages[1].content[1].image_url.url, 'data:image/webp;base64,YWJj');
+});

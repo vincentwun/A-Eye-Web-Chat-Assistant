@@ -1,5 +1,5 @@
 import { LMStudioClient, type ChatMessageInput } from '@lmstudio/sdk';
-import type { StandardMessage } from './openaiMessageFormat.ts';
+import type { StandardMessage } from './apiService.ts';
 
 export async function sendLmstudioRequest(apiConfig: { lmstudioModelName?: string }, standardMessages: StandardMessage[], mimeType = 'image/png') {
   if (!apiConfig.lmstudioModelName) throw new Error('LM Studio model name is not set.');

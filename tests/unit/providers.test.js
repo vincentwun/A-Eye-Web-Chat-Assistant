@@ -48,7 +48,9 @@ for (const provider of [
   test(`${provider.name} handles malformed and failed responses`, async () => {
     fetchReply({});
     assert.match(await provider.send(provider.config, [{ role: 'user', content: 'x' }]), /Could not parse/);
-    fetchReply({}, { ok: false, status: 429, statusText: 'Rate Limited', text: async () => '{"error":{"message":"retry"}}' });
+    fetchReply({ choices: [] });
+    assert.match(await provider.send(provider.config, [{ role: 'user', content: 'x' }]), /Could not parse/);
+    fetchReply({ error: { message: 'retry' } }, { ok: false, status: 429, statusText: 'Rate Limited' });
     await assert.rejects(provider.send(provider.config, [{ role: 'user', content: 'x' }]), /429.*retry/);
   });
   test(`${provider.name} preserves its handling of empty completion content`, async () => {
@@ -57,6 +59,19 @@ for (const provider of [
     assert.equal(result, 'Error: Could not parse vLLM response.');
   });
 }
+
+test('vLLM preserves system messages and image MIME types', async () => {
+  const requests = fetchReply({ choices: [{ message: { content: 'answer' } }] });
+  await sendVllmRequest({ localApiUrl: 'http://localhost:8000', vllmModelName: 'model' }, [
+    { role: 'system', content: 'Follow the system instructions.' },
+    { role: 'user', content: 'Describe', images: ['YWJj'] },
+  ], 'image/png');
+  assert.equal(requests[0].body.messages[0].role, 'system');
+  assert.equal(requests[0].body.messages[0].content, 'Follow the system instructions.');
+  assert.deepEqual(requests[0].body.messages[1].content, [
+    { type: 'text', text: 'Describe' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,YWJj' } },
+  ]);
+});
 
 const geminiMessages = [
   { role: 'system', content: 'instructions' },

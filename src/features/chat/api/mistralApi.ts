@@ -4,7 +4,7 @@ import { chatComplete } from '@mistralai/mistralai/funcs/chatComplete.js';
 import { unwrap } from '@mistralai/mistralai/types/fp.js';
 import { MistralError } from '@mistralai/mistralai/models/errors/index.js';
 import type { ChatCompletionRequest } from '@mistralai/mistralai/models/components/index.js';
-import type { StandardMessage } from './openaiMessageFormat.ts';
+import type { StandardMessage } from './apiService.ts';
 
 type ChatCompletionRequestMessage = ChatCompletionRequest['messages'][number];
 

@@ -1,5 +1,5 @@
 import { Ollama } from 'ollama/browser';
-import type { StandardMessage } from './openaiMessageFormat.ts';
+import type { StandardMessage } from './apiService.ts';
 
 export async function sendOllamaRequest(
   apiConfig: { localMultimodalModel?: string },

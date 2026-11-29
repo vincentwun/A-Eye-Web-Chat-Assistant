@@ -64,7 +64,7 @@ function findAllInteractableElements() {
   }
 
   const selectors = ['a[href]', 'button:not([disabled])', 'input:not([type="hidden"]):not([disabled])', 'textarea:not([disabled])', 'select:not([disabled])', '[role="button"]:not([aria-disabled="true"])', '[role="link"]:not([aria-disabled="true"])', '[role="menuitem"]:not([aria-disabled="true"])', '[role="checkbox"]:not([aria-disabled="true"])', '[role="radio"]:not([aria-disabled="true"])', '[role="tab"]:not([aria-disabled="true"])', '[role="option"]:not([aria-disabled="true"])', '[role="combobox"]:not([aria-disabled="true"])', '[role="textbox"]:not([aria-disabled="true"])', '[role="searchbox"]:not([aria-disabled="true"])', '[role="listbox"]:not([aria-disabled="true"])', '[role="switch"]:not([aria-disabled="true"])', '[role="slider"]:not([aria-disabled="true"])', '[role="spinbutton"]:not([aria-disabled="true"])', '[role="treeitem"]:not([aria-disabled="true"])', '[onclick]:not(body):not(html):not(div)', '[contenteditable="true"]:not([aria-disabled="true"])', 'details summary'];
-  const interactableElements: Array<{ tagName: string; selector: string | null; text: string; type?: string; role?: string; value?: string; name?: string }> = [];
+  const interactableElements: Array<{ tagName: string; selector: string | null; text: string; type?: string; role?: string; name?: string }> = [];
   document.querySelectorAll<HTMLElement & HTMLInputElement & HTMLSelectElement>(selectors.join(', ')).forEach(element => {
     const isDisabled = element.disabled || element.getAttribute('aria-disabled') === 'true';
     if (isDisabled) return;
@@ -73,23 +73,16 @@ function findAllInteractableElements() {
     const selector = generateSelector(element);
     let textContent = '';
     textContent = element.getAttribute('aria-label') || element.title || '';
-    if (!textContent) {
-      if (tagName === 'input') textContent = element.value || element.placeholder || '';
-      else if (tagName === 'textarea') textContent = element.value || element.placeholder || '';
-      else if (tagName === 'select') textContent = element.options[element.selectedIndex]?.text || '';
-      else if (tagName === 'img') textContent = element.alt || '';
-    }
-    if (!textContent) {
+    const editable = ['input', 'textarea', 'select'].includes(tagName) || element.isContentEditable;
+    if (!textContent && (tagName === 'input' || tagName === 'textarea')) textContent = element.placeholder || '';
+    if (!textContent && !editable) {
       textContent = (element.innerText || element.textContent || '').trim();
     }
     textContent = textContent.replace(/\s+/g, ' ').trim().substring(0, 100);
-    const elementInfo: { tagName: string; selector: string | null; text: string; type?: string; role?: string; value?: string; name?: string } = { tagName, selector, text: textContent };
+    const elementInfo: { tagName: string; selector: string | null; text: string; type?: string; role?: string; name?: string } = { tagName, selector, text: textContent };
     if (tagName === 'input' && element.type) elementInfo.type = element.type;
     const role = element.getAttribute('role');
     if (role) elementInfo.role = role;
-    if (tagName === 'input' || tagName === 'textarea' || tagName === 'select') {
-      if (typeof element.value !== 'undefined') elementInfo.value = element.value;
-    }
     const name = element.getAttribute('name');
     if ((tagName === 'input' || tagName === 'textarea' || tagName === 'select') && name) {
       elementInfo.name = name;

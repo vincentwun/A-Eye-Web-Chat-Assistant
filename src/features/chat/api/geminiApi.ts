@@ -1,5 +1,5 @@
 import type { Content, GenerateContentResponse, Part } from '@google/genai';
-import type { StandardMessage } from './openaiMessageFormat.ts';
+import type { StandardMessage } from './apiService.ts';
 
 type GeminiConfig = {
   cloudApiMethod?: string;

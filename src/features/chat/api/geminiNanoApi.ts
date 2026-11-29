@@ -1,4 +1,4 @@
-import type { StandardMessage } from './openaiMessageFormat.ts';
+import type { StandardMessage } from './apiService.ts';
 
 type NanoPart = { type: string; value: string | Blob };
 type NanoMessage = { role: string; content: NanoPart[] };
