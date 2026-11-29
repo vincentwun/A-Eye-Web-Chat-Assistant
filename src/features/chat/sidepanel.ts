@@ -1,16 +1,16 @@
 import { VoiceController } from '../voice/voiceControl.ts';
-import { ScreenshotController } from '../action/screenShot.ts';
-import { ApiService } from '../api/apiService.ts';
-import type { PanelViewModel } from '../../entrypoints/sidepanel/panel-view-model';
-import { CommandProcessor } from '../components/commandMap.ts';
-import { ScreenshotAction } from '../action/screenshotAction.ts';
-import { ContentAnalysisAction } from '../action/contentAnalysisAction.ts';
-import { GetElementAction } from '../action/getElementAction.ts';
-import { ActionFlowController } from '../components/actionFlowController.ts';
-import { StateManager } from '../components/stateManager.ts';
-import { defaultApiSettings, settingsStorageKey } from '../option/apiRoute.ts';
-import { availableResponseLanguages } from '../option/languagesSettings.ts';
-import { ConfigValidator } from '../components/configValidator.ts';
+import { ScreenshotController } from '../browser-agent/screenShot.ts';
+import { ApiService } from './api/apiService.ts';
+import type { PanelViewModel } from '../../../entrypoints/sidepanel/panel-view-model';
+import { CommandProcessor } from './commandMap.ts';
+import { ScreenshotAction } from '../browser-agent/screenshotAction.ts';
+import { ContentAnalysisAction } from '../browser-agent/contentAnalysisAction.ts';
+import { GetElementAction } from '../browser-agent/getElementAction.ts';
+import { ActionFlowController } from './actionFlowController.ts';
+import { StateManager } from './stateManager.ts';
+import { defaultApiSettings, settingsStorageKey } from '../settings/apiRoute.ts';
+import { availableResponseLanguages } from '../settings/languagesSettings.ts';
+import { ConfigValidator } from './configValidator.ts';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 

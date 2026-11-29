@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cloudSelectionFromSettings, cloudSettingsFromSelection } from '../../src/option/providerSelection.ts';
+import { cloudSelectionFromSettings, cloudSettingsFromSelection } from '../../src/features/settings/providerSelection.ts';
 
 test('cloud service choices preserve the existing storage mapping', () => {
   for (const [choice, settings] of [

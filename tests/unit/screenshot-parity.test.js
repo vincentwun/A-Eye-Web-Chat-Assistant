@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { ScreenshotController as Controller } from '../../src/action/screenShot.ts';
+import { ScreenshotController as Controller } from '../../src/features/browser-agent/screenShot.ts';
 
 afterEach(() => { delete globalThis.chrome; });
 

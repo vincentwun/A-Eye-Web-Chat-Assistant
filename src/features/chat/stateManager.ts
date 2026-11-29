@@ -1,5 +1,5 @@
-import { defaultPrompts, promptsStorageKey } from '../option/prompts.ts';
-import { settingsStorageKey, defaultApiSettings } from '../option/apiRoute.ts';
+import { defaultPrompts, promptsStorageKey } from '../settings/prompts.ts';
+import { settingsStorageKey, defaultApiSettings } from '../settings/apiRoute.ts';
 
 type Message = { role: string; content: string; [key: string]: unknown };
 type AppState = typeof defaultApiSettings & Record<string, unknown> & {

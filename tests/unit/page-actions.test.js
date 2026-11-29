@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { executeJSON } from '../../src/action/pageAction.ts';
-import { findElementsOnPage } from '../../src/action/getElement.ts';
+import { executeJSON } from '../../src/features/browser-agent/pageAction.ts';
+import { findElementsOnPage } from '../../src/features/browser-agent/getElement.ts';
 
 afterEach(() => { delete globalThis.chrome; delete globalThis.document; delete globalThis.window; delete globalThis.KeyboardEvent; delete globalThis.CSS; });
 

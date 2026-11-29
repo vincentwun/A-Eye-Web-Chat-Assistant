@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CommandProcessor } from '../../src/components/commandMap.ts';
+import { CommandProcessor } from '../../src/features/chat/commandMap.ts';
 
 test('recognizes element discovery and quoted commands', () => {
   const processor = new CommandProcessor({ handleError() {} });

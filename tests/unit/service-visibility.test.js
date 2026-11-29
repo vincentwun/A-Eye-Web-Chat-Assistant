@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cloudVisibility, localVisibility } from '../../src/option/serviceVisibility.ts';
+import { cloudVisibility, localVisibility } from '../../src/features/settings/serviceVisibility.ts';
 
 test('cloud service shows only its configuration fields', () => {
   assert.deepEqual(cloudVisibility('gemini'), { gateway: false, geminiKey: true, geminiModel: true, mistral: false });

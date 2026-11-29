@@ -1,9 +1,9 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { ScreenshotController as ScreenshotControllerTypeScript } from '../../src/action/screenShot.ts';
-import { ScreenshotAction as ScreenshotActionTypeScript } from '../../src/action/screenshotAction.ts';
-import { GetElementAction as GetElementActionTypeScript } from '../../src/action/getElementAction.ts';
-import { ContentExtractor as MigratedContentExtractor } from '../../src/action/contentExtractor.ts';
+import { ScreenshotController as ScreenshotControllerTypeScript } from '../../src/features/browser-agent/screenShot.ts';
+import { ScreenshotAction as ScreenshotActionTypeScript } from '../../src/features/browser-agent/screenshotAction.ts';
+import { GetElementAction as GetElementActionTypeScript } from '../../src/features/browser-agent/getElementAction.ts';
+import { ContentExtractor as MigratedContentExtractor } from '../../src/features/browser-agent/contentExtractor.ts';
 import * as typedUtils from '../../src/background/backgroundUtils.ts';
 
 afterEach(() => { delete globalThis.chrome; delete globalThis.document; delete globalThis.Readability; });

@@ -1,4 +1,4 @@
-import { serviceConfigurations } from '../option/apiRoute.ts';
+import { serviceConfigurations } from '../settings/apiRoute.ts';
 
 type ServiceConfig = {
     requiredFields: string[];

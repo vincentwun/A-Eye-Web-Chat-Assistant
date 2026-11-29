@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendOllamaRequest } from '../../src/api/ollamaApi.ts';
+import { sendOllamaRequest } from '../../src/features/chat/api/ollamaApi.ts';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });

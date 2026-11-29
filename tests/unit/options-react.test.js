@@ -23,7 +23,7 @@ test('React options loads and saves existing settings, including custom models',
     async get() { return structuredClone(stored); },
     async set(values) { Object.assign(stored, structuredClone(values)); },
   } } });
-  const output = await build({ configFile: false, logLevel: 'silent', build: { ssr: 'src/option/optionsApp.tsx', write: false } });
+  const output = await build({ configFile: false, logLevel: 'silent', build: { ssr: 'src/features/settings/optionsApp.tsx', write: false } });
   const bundle = new URL(`./.options-react-${process.pid}.mjs`, import.meta.url);
   await writeFile(bundle, output.output[0].code);
   let mounted;

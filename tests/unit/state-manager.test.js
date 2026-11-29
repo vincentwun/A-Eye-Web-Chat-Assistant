@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { StateManager } from '../../src/components/stateManager.ts';
+import { StateManager } from '../../src/features/chat/stateManager.ts';
 
 afterEach(() => { delete globalThis.chrome; });
 

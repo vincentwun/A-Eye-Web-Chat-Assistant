@@ -13,7 +13,7 @@ for (const useReactModel of [true]) test(`side panel sends chat, repeats and cle
     runtime: { onMessage: { addListener() {} } },
   };
   try {
-    const { initializeApp } = await import('../../src/main/sidepanel.ts');
+    const { initializeApp } = await import('../../src/features/chat/sidepanel.ts');
     initializeApp(voice => new PanelViewModel(voice));
     await new Promise(resolve => setImmediate(resolve));
     const app = window.aiScreenReader;

@@ -1,9 +1,9 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendVllmRequest } from '../../src/api/vllmApi.ts';
-import { sendGeminiRequest } from '../../src/api/geminiApi.ts';
-import { sendMistralRequest } from '../../src/api/mistralApi.ts';
-import { sendGeminiNanoRequest } from '../../src/api/geminiNanoApi.ts';
+import { sendVllmRequest } from '../../src/features/chat/api/vllmApi.ts';
+import { sendGeminiRequest } from '../../src/features/chat/api/geminiApi.ts';
+import { sendMistralRequest } from '../../src/features/chat/api/mistralApi.ts';
+import { sendGeminiNanoRequest } from '../../src/features/chat/api/geminiNanoApi.ts';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {

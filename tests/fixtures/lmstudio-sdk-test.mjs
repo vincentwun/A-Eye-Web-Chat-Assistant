@@ -25,7 +25,7 @@ mock.module('@lmstudio/sdk', { namedExports: {
   },
 } });
 globalThis.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'answer' } }] }) });
-const { sendLmstudioRequest } = await import('../../src/api/lmstudioApi.ts');
+const { sendLmstudioRequest } = await import('../../src/features/chat/api/lmstudioApi.ts');
 assert.equal(await sendLmstudioRequest({ lmstudioModelName: 'test-model' }, [
   { role: 'system', content: 'instructions' },
   { role: 'user', content: 'describe', images: ['YWJj'] },

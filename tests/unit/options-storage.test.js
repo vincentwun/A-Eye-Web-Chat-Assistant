@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createOptionsWriter, initialOptions, readOptions } from '../../src/option/optionsStorage.ts';
+import { createOptionsWriter, initialOptions, readOptions } from '../../src/features/settings/optionsStorage.ts';
 
 test('partial and null settings use defaults without losing unrelated values', () => {
   const initial = initialOptions({ settings: { localApiMode: null, cloudApiKey: '', extra: 1 }, prompts: { responseLanguage: '' }, voice: {} });

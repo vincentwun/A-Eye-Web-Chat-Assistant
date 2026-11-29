@@ -4,7 +4,7 @@ import { sendVllmRequest } from './vllmApi.ts';
 import { sendGeminiNanoRequest } from './geminiNanoApi.ts';
 import { sendGeminiRequest } from './geminiApi.ts';
 import { sendMistralRequest } from './mistralApi.ts';
-import type { defaultApiSettings } from '../option/apiRoute.ts';
+import type { defaultApiSettings } from '../../settings/apiRoute.ts';
 
 type ApiConfig = Partial<typeof defaultApiSettings>;
 type ChatMessage = { role: string; content: string; images?: string[] | null };

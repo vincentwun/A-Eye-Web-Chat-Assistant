@@ -1,8 +1,8 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { STTController } from '../../src/voice/sttController.ts';
-import { TTSController } from '../../src/voice/ttsController.ts';
-import { VoiceController } from '../../src/voice/voiceControl.ts';
+import { STTController } from '../../src/features/voice/sttController.ts';
+import { TTSController } from '../../src/features/voice/ttsController.ts';
+import { VoiceController } from '../../src/features/voice/voiceControl.ts';
 
 const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
 afterEach(() => {

@@ -1,4 +1,4 @@
-import { getCurrentTab, executeScriptOnTab, waitForTabLoad, delay } from '../background/backgroundUtils.ts';
+import { getCurrentTab, executeScriptOnTab, waitForTabLoad, delay } from '../../background/backgroundUtils.ts';
 
 function clickElement(selector: string, expectedText: string) {
   try {

@@ -1,4 +1,4 @@
-import { voiceSettingsStorageKey, defaultVoiceSettings } from '../option/languagesSettings.ts';
+import { voiceSettingsStorageKey, defaultVoiceSettings } from '../settings/languagesSettings.ts';
 import { TTSController } from './ttsController.ts';
 import { STTController } from './sttController.ts';
 import { playSendSound, playThinkingSound } from './soundEffects.ts';

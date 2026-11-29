@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { PanelViewModel, enhanceCodeBlocks, type PanelVoice, type PanelMessage } from './panel-view-model';
 import { flushSync } from 'react-dom';
 import './styles.js';
-import { initializeApp } from '../../src/main/sidepanel.ts';
+import { initializeApp } from '../../src/features/chat/sidepanel.ts';
 
 function escapeMessageText(text: string) {
   const element = document.createElement('p');

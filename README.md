@@ -45,6 +45,14 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
     *   **Recommended**: Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/a-eye-web-chat-assistant/cdjignhknhdkldbjijipaaamodpfjflp).
     *   **Manual**: Download the code, go to `chrome://extensions`, enable "Developer mode", click "Load unpacked", and select the `src` folder.
 
+## Source structure
+
+- `entrypoints/` contains the WXT extension entry points.
+- `src/features/chat/` contains side panel orchestration and provider APIs.
+- `src/features/browser-agent/` contains the existing page actions and extraction code.
+- `src/features/settings/` and `src/features/voice/` contain settings and speech functionality.
+- `src/background/` contains the extension background runtime. Static resources remain under `src/icons/`, `src/main/`, `src/option/`, and `src/permission/` for packaging.
+
 ## Configuration: Setting Up Your AI
 
 You must configure at least one AI mode to enable the extension.

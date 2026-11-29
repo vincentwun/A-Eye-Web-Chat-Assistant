@@ -1,8 +1,8 @@
-import { defaultApiSettings, settingsStorageKey } from '../option/apiRoute.ts';
-import { defaultPrompts, promptsStorageKey } from '../option/prompts.ts';
-import { defaultVoiceSettings, voiceSettingsStorageKey } from '../option/languagesSettings.ts';
-import { executeJSON } from '../action/pageAction.ts';
-import { findElementsOnPage } from '../action/getElement.ts';
+import { defaultApiSettings, settingsStorageKey } from '../features/settings/apiRoute.ts';
+import { defaultPrompts, promptsStorageKey } from '../features/settings/prompts.ts';
+import { defaultVoiceSettings, voiceSettingsStorageKey } from '../features/settings/languagesSettings.ts';
+import { executeJSON } from '../features/browser-agent/pageAction.ts';
+import { findElementsOnPage } from '../features/browser-agent/getElement.ts';
 import { getPageDimensions } from './backgroundUtils.ts';
 
 async function initializeDefaultSettings() {

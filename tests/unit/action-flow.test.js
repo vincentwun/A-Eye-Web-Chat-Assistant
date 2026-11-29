@@ -1,8 +1,8 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { ActionFlowController } from "../../src/components/actionFlowController.ts";
-import { ContentAnalysisAction } from "../../src/action/contentAnalysisAction.ts";
-import { ContentExtractor } from "../../src/action/contentExtractor.ts";
+import { ActionFlowController } from "../../src/features/chat/actionFlowController.ts";
+import { ContentAnalysisAction } from "../../src/features/browser-agent/contentAnalysisAction.ts";
+import { ContentExtractor } from "../../src/features/browser-agent/contentExtractor.ts";
 
 const originalExtract = ContentExtractor.extractPageContent;
 afterEach(() => {

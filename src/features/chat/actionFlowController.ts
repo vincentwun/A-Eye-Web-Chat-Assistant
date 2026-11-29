@@ -1,4 +1,4 @@
-import type { ApiService } from '../api/apiService.ts';
+import type { ApiService } from './api/apiService.ts';
 import type { StateManager } from './stateManager.ts';
 
 type ActionFlowDependencies = {

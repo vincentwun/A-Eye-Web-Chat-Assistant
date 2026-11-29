@@ -1,4 +1,4 @@
-import type { AIScreenReader } from '../main/sidepanel.ts';
+import type { AIScreenReader } from '../chat/sidepanel.ts';
 
 type Dependencies = ReturnType<AIScreenReader['_setupDependencies']>;
 

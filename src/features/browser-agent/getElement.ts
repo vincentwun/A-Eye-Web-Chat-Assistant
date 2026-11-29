@@ -1,4 +1,4 @@
-import { getCurrentTab, executeScriptOnTab } from '../background/backgroundUtils.ts';
+import { getCurrentTab, executeScriptOnTab } from '../../background/backgroundUtils.ts';
 
 function findAllInteractableElements() {
   function isVisible(element: HTMLElement & HTMLInputElement) {
