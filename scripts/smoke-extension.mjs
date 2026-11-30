@@ -70,11 +70,28 @@ const browser = spawn(
     "--enable-unsafe-extension-debugging",
     "about:blank",
   ],
-  { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"], windowsHide: true },
+  { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"], windowsHide: true },
 );
 let nextId = 0;
 let buffer = "";
 const pending = new Map();
+let browserFailure;
+let stderr = "";
+browser.stderr.setEncoding("utf8");
+browser.stderr.on("data", (chunk) => {
+  stderr = (stderr + chunk).slice(-16000);
+});
+function failBrowser(reason) {
+  browserFailure = new Error(`Chrome ${reason}${stderr ? `\n${stderr}` : ""}`);
+  for (const request of pending.values()) {
+    clearTimeout(request.timeout);
+    request.reject(browserFailure);
+  }
+  pending.clear();
+}
+browser.on("error", (error) => failBrowser(`failed to start: ${error.message}`));
+browser.on("exit", (code, signal) => failBrowser(`exited (code ${code}, signal ${signal})`));
+browser.stdio[3].on("error", (error) => failBrowser(`debugging pipe failed: ${error.message}`));
 browser.stdio[4].setEncoding("utf8");
 browser.stdio[4].on("data", (chunk) => {
   buffer += chunk;
@@ -90,13 +107,14 @@ browser.stdio[4].on("data", (chunk) => {
     else request.resolve(message.result);
   }
 });
-function call(method, params = {}, sessionId) {
+function call(method, params = {}, sessionId, timeoutMs = 15000) {
   return new Promise((resolve, reject) => {
+    if (browserFailure) return reject(browserFailure);
     const id = ++nextId;
     const timeout = setTimeout(() => {
       pending.delete(id);
-      reject(new Error(`${method} timed out`));
-    }, 15000);
+      reject(new Error(`${method} timed out after ${timeoutMs}ms${stderr ? `\nChrome stderr:\n${stderr}` : ""}`));
+    }, timeoutMs);
     pending.set(id, { resolve, reject, timeout });
     browser.stdio[3].write(
       `${JSON.stringify({ id, method, params, ...(sessionId && { sessionId }) })}\0`,
@@ -105,7 +123,8 @@ function call(method, params = {}, sessionId) {
 }
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 try {
-  const { id } = await call("Extensions.loadUnpacked", { path: extensionPath });
+  await call("Browser.getVersion", {}, undefined, 60000);
+  const { id } = await call("Extensions.loadUnpacked", { path: extensionPath }, undefined, 60000);
   let worker;
   let workerPath = upgrade ? "background/background.js" : "background.js";
   async function findWorker() {
@@ -171,7 +190,7 @@ try {
     });
     const updated = await call("Extensions.loadUnpacked", {
       path: extensionPath,
-    });
+    }, undefined, 60000);
     assert.equal(
       updated.id,
       id,
