@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { languageOptions } from '../../src/option/languageOptions.ts';
-import { availableLanguages, availableResponseLanguages } from '../../src/option/languagesSettings.ts';
+import { languageOptions } from '../../src/features/settings/languageOptions.ts';
+import { availableLanguages, availableResponseLanguages } from '../../src/features/settings/languagesSettings.ts';
 
 test('language options preserve code, label, order and escaping', () => {
   const markup = renderToStaticMarkup(createElement('select', null, languageOptions({ 'en-US': 'English', 'x': 'A & B' })));

@@ -27,9 +27,16 @@
 
 ---
 
-A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano, Ollama, LM Studio和vLLM）或功能強大的雲端 AI 服務 (Google Gemini和Mistral AI)。
+A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano、Ollama 和 LM Studio）或功能強大的雲端 AI 服務（Google Gemini）。
 
-![architecture](images/architecture_v3.png)
+### 系統架構
+
+[可編輯架構圖（.drawio）](images/architecture/architecture_v6.drawio)
+
+#### 技術堆疊
+
+- **Client-side（客戶端）：** React + TypeScript、WXT（Manifest V3）、Vercel AI SDK、Zod、Gemini Nano（Chrome Prompt API）
+- **Server-side（伺服器端）：** Ollama、LM Studio、Gemini API、OpenRouter、選用的 Gemini 代理（API Gateway → Cloud Functions → Vertex AI）
 
 ## 主要功能
 
@@ -43,7 +50,7 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 
 -   **安裝擴充功能**
     *   **推薦方式**：由 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/a-eye-web-chat-assistant/cdjignhknhdkldbjijipaaamodpfjflp)安裝。
-    *   **手動安裝**：下載程式碼，在 Chrome 前往 `chrome://extensions`，啟用右上角的「開發人員模式」，然後點擊「載入未封裝項目」，並選取解壓縮後的 `src` 資料夾。
+    *   **手動安裝**：下載原始碼，使用 Node.js 24 或更新版本，在專案根目錄依序執行 `npm ci` 和 `npm run build`。在 Chrome 前往 `chrome://extensions`，啟用「開發人員模式」，點擊「載入未封裝項目」，並選取建置產生的 `.output/chrome-mv3` 資料夾。
 
 ## 模型設定：配置您的 AI
 
@@ -132,15 +139,6 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 2.  點擊 `Get API Key` > `Create API Key`。
 3.  複製您的 API 金鑰。
 4.  在擴充功能的 **設定** 頁面，將其貼上至「Gemini API Key」欄位。
-
----
-
-#### Mistral AI API Key
-1.  前往 [Mistral AI 平台](https://console.mistral.ai/)。
-2.  註冊或登入您的帳號。
-3.  導航至「Try the API」>「API Keys」頁面，建立一個新的 API 金鑰。
-4.  複製您的 API 金鑰。
-5.  在擴充功能的 **設定** 頁面，將其貼上至「Mistral API Key」欄位。
 
 ---
 

@@ -6,12 +6,11 @@ export async function requestMicrophoneAccess() {
     stream.getTracks().forEach(track => track.stop());
     console.log("Media stream tracks stopped.");
     chrome.runtime.sendMessage({ type: "micPermissionResult", status: "granted" });
-    removeIframe();
   } catch (error) {
     console.error("Error requesting microphone permission via iframe:", error);
     chrome.runtime.sendMessage({ type: "micPermissionResult", status: "denied", error: error instanceof Error ? error.name : undefined });
-    removeIframe();
   }
+  removeIframe();
 }
 
 function removeIframe() {

@@ -58,4 +58,4 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-docs/temp/
+temp/

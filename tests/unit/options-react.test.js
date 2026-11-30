@@ -9,7 +9,7 @@ test('React options loads and saves existing settings, including custom models',
   const originals = new Map();
   const expose = (name, value) => { originals.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); };
   const stored = {
-    apiSettings: { localApiMode: 'vllm', localMultimodalModel: 'custom-model', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'secret', cloudModelName: 'existing-model-id', uiScale: 120 },
+    apiSettings: { activeApiMode: 'local', localApiMode: 'vllm', localApiUrl: 'http://localhost:8000', vllmModelName: 'saved-model', localMultimodalModel: 'custom-model', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'secret', cloudModelName: 'existing-model-id', openRouterApiKey: 'openrouter-secret', openRouterModelName: 'qwen/qwen3.5-9b', uiScale: 120 },
     userPrompts: { responseLanguage: 'en-US', custom: 'keep' },
     'aeye-voice-settings': { sttLanguage: 'en-US', ttsVoiceName: 'English', ttsLanguage: 'en-US' },
   };
@@ -23,47 +23,73 @@ test('React options loads and saves existing settings, including custom models',
     async get() { return structuredClone(stored); },
     async set(values) { Object.assign(stored, structuredClone(values)); },
   } } });
-  const output = await build({ configFile: false, logLevel: 'silent', build: { ssr: 'src/option/optionsApp.tsx', write: false } });
+  const output = await build({ configFile: false, logLevel: 'silent', build: { ssr: 'src/features/settings/optionsApp.tsx', write: false } });
   const bundle = new URL(`./.options-react-${process.pid}.mjs`, import.meta.url);
   await writeFile(bundle, output.output[0].code);
   let mounted;
   try {
     mounted = await import(bundle.href);
-    await new Promise(resolve => setTimeout(resolve, 30));
+    for (let attempt = 0; attempt < 100 && !document.getElementById('cloud-api-key-input'); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
     const root = document.getElementById('options-root');
     assert.equal(document.getElementById('cloud-api-key-input').value, 'secret');
+    assert.ok(document.getElementById('cloud-select-openrouter'));
+    const openRouterKey = document.getElementById('openrouter-api-key-input');
+    const openRouterModel = document.getElementById('openrouter-model-name-input');
+    assert.equal(openRouterKey.value, 'openrouter-secret');
+    assert.equal(openRouterModel.value, 'qwen/qwen3.5-9b');
+    assert.match(document.getElementById('openrouter-api-key-container').className, /hidden/);
+    const openRouterChoice = document.getElementById('cloud-select-openrouter');
+    openRouterChoice.checked = true;
+    openRouterChoice.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.doesNotMatch(document.getElementById('openrouter-api-key-container').className, /hidden/);
+    assert.doesNotMatch(document.getElementById('openrouter-model-container').className, /hidden/);
+    assert.equal(stored.apiSettings.cloudProvider, 'openrouter');
+    assert.equal(stored.apiSettings.openRouterApiKey, 'openrouter-secret');
+    assert.equal(stored.apiSettings.openRouterModelName, 'qwen/qwen3.5-9b');
     const geminiModel = document.getElementById('cloud-model-name-input');
     assert.equal(geminiModel.value, 'existing-model-id');
-    assert.ok([...geminiModel.options].some(option => option.value === 'gemini-2.5-flash'));
-    for (const model of ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']) {
-      assert.ok([...geminiModel.options].some(option => option.value === model));
-    }
+    assert.deepEqual([...geminiModel.options].map(option => option.value), ['existing-model-id', 'gemini-2.5-flash', 'gemma-4-26b-a4b-it', 'gemma-4-31b-it']);
     assert.equal(document.getElementById('custom-ollama-model-input').value, 'custom-model');
-    assert.equal(document.getElementById('ui-scale-value').textContent, '120%');
-    assert.ok(root.querySelector('#vllm-url-container:not(.hidden)'));
-    {
-      const endpoint = document.getElementById('vllm-url-input');
-      endpoint.value = 'http://127.0.0.1:9000';
-      endpoint.dispatchEvent(new window.Event('focusout', { bubbles: true }));
+    const ollamaOptions = [...document.getElementById('ollama-model-name-select').options].map(option => option.value);
+    for (const model of ['gemma4:e2b', 'gemma4:e4b', 'gemma4:12b', 'gemma4:26b', 'gemma4:31b', 'qwen3.5:0.8b', 'qwen3.5:2b', 'qwen3.5:4b', 'qwen3.5:9b', 'qwen3.5:27b', 'qwen3.5:35b', 'qwen3.5:122b']) {
+      assert.ok(ollamaOptions.includes(model), `${model} must be selectable`);
     }
+    assert.equal(document.getElementById('ollama-url-input').value, 'http://localhost:11434');
+    assert.equal(document.getElementById('ui-scale-value').textContent, '120%');
+    const testModel = document.getElementById('test-agent-capability');
+    assert.ok(testModel);
+    testModel.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.match(document.getElementById('notification-bar').textContent, /not supported/i);
+    assert.match(root.textContent, /previously selected local service is no longer supported/i);
+    assert.equal(document.getElementById('local-select-vllm'), null);
     document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(stored.apiSettings.cloudApiKey, 'secret');
     assert.equal(stored.apiSettings.cloudModelName, 'existing-model-id');
     assert.equal(stored.apiSettings.localApiMode, 'vllm');
+    assert.equal(stored.apiSettings.localApiUrl, 'http://localhost:8000');
+    assert.equal(stored.apiSettings.vllmModelName, 'saved-model');
     assert.equal(stored.apiSettings.localMultimodalModel, 'custom-model');
-    assert.equal(stored.apiSettings.localApiUrl, 'http://127.0.0.1:9000');
     assert.equal(stored.userPrompts.custom, 'keep');
     [...geminiModel.options].find(option => option.value === 'gemini-2.5-flash').selected = true;
     document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(stored.apiSettings.cloudModelName, 'gemini-2.5-flash');
-    const mistral = document.getElementById('cloud-select-mistral');
-    mistral.checked = true;
-    mistral.dispatchEvent(new window.Event('click', { bubbles: true }));
+    const ollamaSelect = document.getElementById('ollama-model-name-select');
+    [...ollamaSelect.options].find(option => option.value === 'qwen3.5:9b').selected = true;
+    ollamaSelect.dispatchEvent(new window.Event('change', { bubbles: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.equal(stored.apiSettings.cloudProvider, 'mistral');
-    assert.equal(document.getElementById('mistral-api-key-container').classList.contains('hidden'), false);
+    document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.localMultimodalModel, 'qwen3.5:9b');
+    [...geminiModel.options].find(option => option.value === 'gemma-4-26b-a4b-it').selected = true;
+    document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.cloudModelName, 'gemma-4-26b-a4b-it');
   } finally {
     mounted?.mountedOptions?.unmount();
     await unlink(bundle);

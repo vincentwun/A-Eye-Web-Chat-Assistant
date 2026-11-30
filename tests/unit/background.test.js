@@ -10,7 +10,8 @@ test('background initializes missing defaults, opens the side panel and routes s
   let saved;
   let panelBehavior;
   globalThis.chrome = {
-    runtime: { onInstalled: { addListener: fn => { listeners.installed = fn; } }, onMessage: { addListener: fn => { listeners.message = fn; } }, sendMessage: async message => sent.push(message), getManifest: () => ({ version: 'test' }) },
+    runtime: { id: 'ext', getURL: path => `chrome-extension://ext/${path}`, onInstalled: { addListener: fn => { listeners.installed = fn; } }, onMessage: { addListener: fn => { listeners.message = fn; } }, sendMessage: async message => sent.push(message), getManifest: () => ({ version: 'test' }) },
+    tabs: {},
     storage: { local: { get: async () => ({ apiSettings: { existing: true } }), set: async values => { saved = values; } } },
     sidePanel: { setPanelBehavior: options => { panelBehavior = options; } },
     commands: { onCommand: { addListener: fn => { listeners.command = fn; } } },
@@ -27,7 +28,30 @@ test('background initializes missing defaults, opens the side panel and routes s
     listeners.command('toggle-repeat');
     assert.deepEqual(sent, [{ type: 'toggleApiMode' }, { type: 'toggleVoiceInput' }, { type: 'toggleRepeat' }]);
     assert.equal(listeners.message({ type: 'unknown' }, {}, () => {}), false);
+    assert.equal(listeners.message({ type: 'executeActions', actions: [{ action: 'navigate', url: 'https://example.com/' }] }, {}, () => {}), false);
   } finally {
     delete globalThis.chrome;
   }
+});
+
+test('background dispatches agent messages only for a trusted side panel', async () => {
+  const { registerBackgroundListeners } = await import('../../src/background/backgroundRuntime.ts');
+  let listener;
+  globalThis.chrome = {
+    runtime: { id: 'ext', getURL: path => `chrome-extension://ext/${path}`, onInstalled: { addListener() {} }, onMessage: { addListener: fn => { listener = fn; } } },
+    sidePanel: { setPanelBehavior() {} }, commands: { onCommand: { addListener() {} } },
+    tabs: { get: async id => ({ id, url: 'https://example.com/', status: 'complete' }), update: async () => {} },
+  };
+  const send = (request, sender) => new Promise(resolve => {
+    assert.equal(listener(request, sender, resolve), true);
+  });
+  try {
+    registerBackgroundListeners();
+    const panel = { id: 'ext', url: 'chrome-extension://ext/sidepanel.html' };
+    const denied = await send({ type: 'agentStart', tabId: 7 }, { id: 'ext', url: 'https://example.com/', tab: { id: 7 } });
+    assert.equal(denied.code, 'UNTRUSTED_SENDER');
+    const started = await send({ type: 'agentStart', tabId: 7 }, panel);
+    assert.equal(started.ok, true);
+    assert.equal((await send({ type: 'agentCancel', taskId: started.data.taskId }, panel)).ok, true);
+  } finally { delete globalThis.chrome; }
 });

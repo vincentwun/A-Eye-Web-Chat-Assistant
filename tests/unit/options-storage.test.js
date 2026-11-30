@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createOptionsWriter, initialOptions, readOptions } from '../../src/option/optionsStorage.ts';
+import { createOptionsWriter, initialOptions, readOptions } from '../../src/features/settings/optionsStorage.ts';
 
 test('partial and null settings use defaults without losing unrelated values', () => {
   const initial = initialOptions({ settings: { localApiMode: null, cloudApiKey: '', extra: 1 }, prompts: { responseLanguage: '' }, voice: {} });
@@ -11,11 +11,11 @@ test('partial and null settings use defaults without losing unrelated values', (
 });
 
 test('options writer retains unrelated settings and maps services', async () => {
-  const data = { apiSettings: { cloudApiMethod: 'proxy', unrelated: 1 }, userPrompts: { custom: 'keep' }, 'aeye-voice-settings': { ttsLanguage: 'zh-HK' } };
+  const data = { apiSettings: { cloudApiMethod: 'proxy', cloudProvider: 'mistral', mistralApiKey: 'saved-key', mistralModelName: 'saved-model', unrelated: 1 }, userPrompts: { custom: 'keep' }, 'aeye-voice-settings': { ttsLanguage: 'zh-HK' } };
   const storage = { async get() { return structuredClone(data); }, async set(value) { Object.assign(data, structuredClone(value)); } };
   const save = createOptionsWriter(storage);
   await save({ settings: { uiScale: 120 }, prompts: { responseLanguage: 'en-US' }, voice: { sttLanguage: 'zh-HK' }, localService: 'vllm', cloudService: 'mistral' });
-  assert.deepEqual(data.apiSettings, { cloudApiMethod: 'proxy', unrelated: 1, uiScale: 120, localApiMode: 'vllm', cloudProvider: 'mistral' });
+  assert.deepEqual(data.apiSettings, { cloudApiMethod: 'proxy', cloudProvider: 'mistral', mistralApiKey: 'saved-key', mistralModelName: 'saved-model', unrelated: 1, uiScale: 120, localApiMode: 'vllm' });
   assert.equal(data.userPrompts.custom, 'keep');
   assert.equal(data['aeye-voice-settings'].ttsLanguage, 'zh-HK');
 });

@@ -27,9 +27,18 @@
 
 ---
 
-A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama, LM Studio and vLLM) or powerful cloud AI services (Google Gemini and Mistral AI).
+## Overview
 
-![architecture](images/architecture_v3.png)
+A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Google Gemini and OpenRouter).
+
+### Architecture
+
+[Editable architecture diagram (.drawio)](images/architecture/architecture_v6.drawio)
+
+#### Tech Stack
+
+- **Client-side:** React + TypeScript, WXT (Manifest V3), Vercel AI SDK, Zod, Gemini Nano (Chrome Prompt API)
+- **Server-side:** Ollama, LM Studio, Gemini API, OpenRouter, optional Gemini proxy (API Gateway → Cloud Functions → Vertex AI)
 
 ## Key Features
 
@@ -43,7 +52,8 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
 
 -   **Install the Extension**
     *   **Recommended**: Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/a-eye-web-chat-assistant/cdjignhknhdkldbjijipaaamodpfjflp).
-    *   **Manual**: Download the code, go to `chrome://extensions`, enable "Developer mode", click "Load unpacked", and select the `src` folder.
+    *   **Manual**: Download the source code and run `npm ci` and `npm run build` from the project root with Node.js 24 or later. In Chrome, go to `chrome://extensions`, enable "Developer mode", click "Load unpacked", and select the generated `.output/chrome-mv3` folder.
+
 
 ## Configuration: Setting Up Your AI
 
@@ -133,16 +143,14 @@ Ideal for maximum power and performance.
 1.  Visit [Google AI Studio](https://aistudio.google.com/).
 2.  Click `Get API Key` > `Create API Key`.
 3.  Copy the key.
-4.  In the extension's **Settings**, paste it into the "Cloud API Key" field.
+4.  In the extension's **Settings**, paste it into the "Gemini API Key" field.
 
 ---
-
-#### Mistral AI API Key
-1.  Visit [Mistral AI Platform](https://console.mistral.ai/).
-2.  Register or log in to your account.
-3.  Navigate to the 'Try the API' > 'API Keys' and create a new API key.
-4.  Copy your API key.
-5.  In the extension's **Settings**, paste it into the "Mistral API Key" field.
+#### OpenRouter API Key
+1. Visit [OpenRouter Keys](https://openrouter.ai/keys) and create an API key.
+2. In the extension's **Settings**, select **OpenRouter** under Cloud Service.
+3. Paste the key into **OpenRouter API Key** and enter a model ID in **OpenRouter Model ID** (for example, `qwen/qwen3.5-9b`).
+4. Use **Test Tool Calling** to verify browser-action support for the selected model before enabling browser tasks.
 
 ---
 #### Cloud Platform: Google Cloud Platform (Vertex AI)

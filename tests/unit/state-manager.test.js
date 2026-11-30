@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { StateManager } from '../../src/components/stateManager.ts';
+import { StateManager } from '../../src/features/chat/stateManager.ts';
 
 afterEach(() => { delete globalThis.chrome; });
 
@@ -25,6 +25,20 @@ test('loads saved settings and prompts with defaults for missing fields', async 
   assert.equal(manager.getState().localApiMode, 'ollama');
   assert.equal(manager.getPrompts().custom, 'hello');
   assert.equal(manager.isSettingsLoaded(), true);
+});
+
+test('retired teacher mode uses the saved web assistant prompt after loading and storage changes', async () => {
+  const saved = { active_system_prompt_key: 'teacher', system_prompt: { teacher: 'Tutor', web_assistant: 'Custom assistant' } };
+  const storage = mockStorage({ userPrompts: saved });
+  const manager = new StateManager();
+  await manager.initialize();
+  assert.equal(manager.getPrompts().active_system_prompt_key, 'web_assistant');
+  assert.equal(manager.getPrompts().system_prompt.web_assistant, 'Custom assistant');
+  storage.change({ userPrompts: { newValue: saved } }, 'local');
+  assert.equal(manager.getPrompts().active_system_prompt_key, 'web_assistant');
+  assert.equal(storage.data.userPrompts.system_prompt.teacher, 'Tutor');
+  storage.change({ userPrompts: { newValue: { active_system_prompt_key: 'teacher', system_prompt: { teacher: 'Tutor' } } } }, 'local');
+  assert.ok(manager.getPrompts().system_prompt.web_assistant);
 });
 
 test('persists mode changes without discarding other settings', async () => {

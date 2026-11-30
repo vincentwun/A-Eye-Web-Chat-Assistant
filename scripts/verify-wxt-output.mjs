@@ -8,6 +8,10 @@ const built = JSON.parse(await readFile(path.join(output, 'manifest.json'), 'utf
 // The fixture captures the previous release; the current version may advance independently.
 delete legacy.version;
 delete built.version;
+// The description may change as supported providers change.
+assert.ok(built.description);
+delete legacy.description;
+delete built.description;
 assert.deepEqual(built.background, { type: 'module', service_worker: 'background.js' });
 delete legacy.background;
 delete built.background;

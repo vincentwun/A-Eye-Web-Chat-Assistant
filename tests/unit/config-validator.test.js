@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ConfigValidator } from '../../src/components/configValidator.ts';
-import { serviceConfigurations } from '../../src/option/apiRoute.ts';
+import { ConfigValidator } from '../../src/features/chat/configValidator.ts';
+import { serviceConfigurations } from '../../src/features/settings/apiRoute.ts';
 
 function setup(state) {
   const messages = [];

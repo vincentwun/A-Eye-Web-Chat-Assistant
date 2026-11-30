@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { GetElementAction as Migrated } from '../../src/action/getElementAction.ts';
+import { GetElementAction as Migrated } from '../../src/features/browser-agent/getElementAction.ts';
 
 afterEach(() => { delete globalThis.chrome; });
 for (const [name, Action] of [['TypeScript', Migrated]]) {

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { PanelViewModel, enhanceCodeBlocks, type PanelVoice, type PanelMessage } from './panel-view-model';
 import { flushSync } from 'react-dom';
 import './styles.js';
-import { initializeApp } from '../../src/main/sidepanel.ts';
+import { initializeApp } from '../../src/features/chat/sidepanel.ts';
 
 function escapeMessageText(text: string) {
   const element = document.createElement('p');
@@ -95,6 +95,7 @@ function SidePanel({ model }: { model: PanelViewModel }) {
                     data-tooltip-position="top-right">
                     <i className="fas fa-redo"></i>
                 </button>
+                {state.processing && <button id="cancel-button" onClick={() => model.handlers.onCancel?.()} className="action-button" aria-label="Stop" data-tooltip="Stop" data-tooltip-position="top-right">Stop</button>}
                 <button id="send-button" onClick={() => model.handlers.onSendMessage?.()} disabled={state.processing || (!state.input.trim() && !state.pastedImage)} className="action-button" data-tooltip="Send" data-tooltip-position="top-right">
                     <i className="fas fa-paper-plane"></i>
                 </button>

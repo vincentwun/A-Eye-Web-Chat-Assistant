@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectVoice } from '../../src/option/voiceSelection.ts';
+import { selectVoice } from '../../src/features/settings/voiceSelection.ts';
 
 const voices = [
   { name: 'Cantonese', lang: 'zh-HK', default: true },

@@ -13,16 +13,10 @@
     "skipLibCheck": true
   },
   "include": [
-    "src/option/**/*.tsx",
-    "src/option/*.ts",
-    "src/components/commandMap.ts",
-    "src/components/configValidator.ts",
-    "src/components/stateManager.ts",
-    "src/components/actionFlowController.ts",
+    "src/features/**/*.ts",
+    "src/features/**/*.tsx",
     "src/background/backgroundRuntime.ts",
     "src/permission/*.ts",
-    "src/voice/*.ts",
-    "src/api/*.ts",
     "entrypoints/readability.ts",
     "entrypoints/requestPermission.ts",
     "entrypoints/sidepanel/main.tsx"

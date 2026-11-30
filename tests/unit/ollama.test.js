@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendOllamaRequest } from '../../src/api/ollamaApi.ts';
+import { sendOllamaRequest } from '../../src/features/chat/api/ollamaApi.ts';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
@@ -29,9 +29,22 @@ test('rejects a missing model before making a request', async () => {
   assert.equal(called, false);
 });
 
-test('reports a provider HTTP error', async () => {
-  globalThis.fetch = async () => ({ ok: false, status: 404, statusText: 'Not Found', text: async () => '{"error":"model missing"}' });
-  await assert.rejects(sendOllamaRequest({ localMultimodalModel: 'x' }, []), /404 Not Found.*model missing/);
+test('uses a configured Ollama server for ordinary chat', async () => {
+  let url;
+  globalThis.fetch = async target => { url = target; return { ok: true, json: async () => ({ message: { content: 'ok' } }) }; };
+  await sendOllamaRequest({ localMultimodalModel: 'x', ollamaApiUrl: 'http://127.0.0.1:2222' }, [{ role: 'user', content: 'hello' }]);
+  assert.equal(url, 'http://127.0.0.1:2222/api/chat');
+});
+
+test('reports the Ollama HTTP status and error detail to the caller', async () => {
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'model missing' }), {
+    status: 404, statusText: 'Not Found', headers: { 'content-type': 'application/json' },
+  });
+  await assert.rejects(sendOllamaRequest({ localMultimodalModel: 'x' }, []), error => {
+    assert.equal(error.status_code, 404);
+    assert.match(error.message, /model missing/);
+    return true;
+  });
 });
 
 for (const [body, expected] of [
