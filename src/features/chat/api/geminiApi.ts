@@ -72,11 +72,11 @@ function toProxyPayload(
         ...(part.text !== undefined ? { text: part.text } : {}),
         ...(part.inlineData
           ? {
-              inline_data: {
-                ...(part.inlineData.mimeType ? { mime_type: part.inlineData.mimeType } : {}),
-                data: part.inlineData.data ?? '',
-              },
-            }
+            inline_data: {
+              ...(part.inlineData.mimeType ? { mime_type: part.inlineData.mimeType } : {}),
+              data: part.inlineData.data ?? '',
+            },
+          }
           : {}),
       })),
     })),

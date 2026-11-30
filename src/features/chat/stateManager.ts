@@ -105,7 +105,9 @@ export class StateManager {
     }
 
     getPrompts() {
-        return this.prompts;
+        return this.prompts.active_system_prompt_key === 'teacher'
+            ? { ...this.prompts, active_system_prompt_key: 'web_assistant', system_prompt: { ...defaultPrompts.system_prompt, ...this.prompts.system_prompt } }
+            : this.prompts;
     }
 
     isSettingsLoaded() {

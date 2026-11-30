@@ -20,6 +20,12 @@ import {
 } from "./optionsStorage";
 import { OptionsContext } from "./optionsContext";
 import { CloudSettings, LocalSettings, Preferences } from "./settings-cards";
+import { defaultApiSettings, settingsStorageKey } from "./apiRoute";
+import {
+  agentCapabilityKey,
+  verifyAgentCapability,
+} from "../chat/api/agentCapability";
+import { createAgentModel } from "../chat/api/agentProvider";
 
 function ResourceCard() {
   return (
@@ -28,9 +34,6 @@ function ResourceCard() {
       <div className="resource-links">
         <a href="https://aistudio.google.com/welcome" target="_blank">
           Get Gemini API Key
-        </a>
-        <a href="https://mistral.ai/" target="_blank">
-          Get Mistral API Key
         </a>
         <a
           href="https://github.com/vincentwun/A-Eye-Web-Chat-Assistant/blob/main/README.md"
@@ -100,6 +103,7 @@ function OptionsApp() {
   const [lmstudioCustom, setLmstudioCustom] = useState(false);
   const [scale, setScale] = useState(100);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [testingAgent, setTestingAgent] = useState(false);
   const [selectedVoice, setSelectedVoice] = useState("");
   const voiceRef = useRef("");
   const formRef = useRef<HTMLFormElement>(null);
@@ -136,14 +140,7 @@ function OptionsApp() {
         cloudRef.current = cloudService;
         setCloud(cloudService);
         const mode = String(settings.localApiMode);
-        localRef.current = [
-          "ollama",
-          "lmstudio",
-          "vllm",
-          "gemini-nano",
-        ].includes(mode)
-          ? mode
-          : "ollama";
+        localRef.current = mode;
         setLocal(localRef.current);
         setOllamaCustom(
           isCustomModel(ollamaModels, String(settings.localMultimodalModel)),
@@ -220,6 +217,41 @@ function OptionsApp() {
           error: true,
         }),
     );
+  };
+  const testAgent = async () => {
+    setTestingAgent(true);
+    try {
+      const stored = await chrome.storage.local.get(settingsStorageKey);
+      const config = {
+        ...defaultApiSettings,
+        ...(stored[settingsStorageKey] || {}),
+      };
+      if (!agentCapabilityKey(config)) {
+        setNotice({
+          text: "Tool calling is not supported for this provider or endpoint.",
+          error: true,
+        });
+        return;
+      }
+      const passed = await verifyAgentCapability(
+        config,
+        chrome.storage.local,
+        createAgentModel(config),
+      );
+      setNotice({
+        text: passed
+          ? "Tool calling test passed for the selected model."
+          : "Tool calling test failed; browser actions remain unavailable.",
+        error: !passed,
+      });
+    } catch {
+      setNotice({
+        text: "Tool calling test could not be completed. Check the saved model settings and connection.",
+        error: true,
+      });
+    } finally {
+      setTestingAgent(false);
+    }
   };
   const onChange = (event: FormEvent<HTMLFormElement>) => {
     const element = event.target;
@@ -330,6 +362,21 @@ function OptionsApp() {
             </div>
             <div id="preferences-card" className="card">
               <Preferences />
+            </div>
+            <div className="card">
+              <h2>Browser tool capability</h2>
+              <p>
+                Test the saved model in the active mode. This sends test prompts
+                to that model.
+              </p>
+              <button
+                id="test-agent-capability"
+                type="button"
+                disabled={testingAgent}
+                onClick={() => void testAgent()}
+              >
+                {testingAgent ? "Testing..." : "Test tool calling"}
+              </button>
             </div>
             <div className="button-container">
               <button id="save-button" type="submit">

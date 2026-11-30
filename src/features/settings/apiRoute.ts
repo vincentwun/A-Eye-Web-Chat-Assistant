@@ -20,16 +20,6 @@ export const serviceConfigurations = {
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: 'Local API settings missing.'
         },
-        vllm: {
-            serviceName: 'VLLM',
-            requiredFields: ['localApiUrl', 'vllmModelName'],
-            labels: {
-                localApiUrl: 'VLLM Server URL',
-                vllmModelName: 'vLLM Model Name',
-            },
-            messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
-            speechTemplate: 'Local API settings missing.'
-        },
         'gemini-nano': {
             serviceName: 'Gemini Nano',
             requiredFields: [],
@@ -60,16 +50,6 @@ export const serviceConfigurations = {
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
         },
-        mistral: {
-            serviceName: 'Mistral',
-            requiredFields: ['mistralApiKey', 'mistralModelName'],
-            labels: {
-                mistralApiKey: 'Mistral API Key',
-                mistralModelName: 'Mistral Model Name',
-            },
-            messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
-            speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
-        }
     }
 };
 
@@ -77,10 +57,9 @@ export const defaultApiSettings = {
     activeApiMode: 'cloud',
 
     localApiMode: 'ollama',
-    localApiUrl: 'http://localhost:8000',
+    ollamaApiUrl: 'http://localhost:11434',
     localMultimodalModel: 'gemma3:4b',
     lmstudioModelName: 'google/gemma-3-4b',
-    vllmModelName: '',
 
     cloudProvider: 'gemini',
     cloudApiMethod: 'direct',
@@ -89,8 +68,5 @@ export const defaultApiSettings = {
 
     cloudProxyUrl: '',
     gcpApiKey: '',
-
-    mistralModelName: 'mistral-medium-latest',
-    mistralApiKey: ''
 
 };

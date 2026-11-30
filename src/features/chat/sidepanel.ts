@@ -2,17 +2,19 @@ import { VoiceController } from '../voice/voiceControl.ts';
 import { ScreenshotController } from '../browser-agent/screenShot.ts';
 import { ApiService } from './api/apiService.ts';
 import type { PanelViewModel } from '../../../entrypoints/sidepanel/panel-view-model';
-import { CommandProcessor } from './commandMap.ts';
 import { ScreenshotAction } from '../browser-agent/screenshotAction.ts';
 import { ContentAnalysisAction } from '../browser-agent/contentAnalysisAction.ts';
 import { GetElementAction } from '../browser-agent/getElementAction.ts';
-import { ActionFlowController } from './actionFlowController.ts';
 import { StateManager } from './stateManager.ts';
 import { defaultApiSettings, settingsStorageKey } from '../settings/apiRoute.ts';
 import { availableResponseLanguages } from '../settings/languagesSettings.ts';
 import { ConfigValidator } from './configValidator.ts';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { createAgentSession } from './agentSession.ts';
+import { createAgentBrowserExecutor, userRequestedOrigins } from './agentBrowserExecutor.ts';
+import { createAgentModel } from './api/agentProvider.ts';
+import { agentCapabilitiesStorageKey, agentCapabilityKey, isAgentCapabilityVerified } from './api/agentCapability.ts';
 
 export class AIScreenReader {
     private createUIManager: (voice: VoiceController) => PanelViewModel;
@@ -26,8 +28,10 @@ export class AIScreenReader {
     screenshotAction!: ScreenshotAction;
     contentAnalysisAction!: ContentAnalysisAction;
     getElementAction!: GetElementAction;
-    actionFlowController!: ActionFlowController;
-    commandProcessor!: CommandProcessor;
+    private agentSession?: ReturnType<typeof createAgentSession>;
+    private agentSessionIdentity?: string;
+    private unsupportedAgentNoticeShown = false;
+    private requestGeneration = 0;
     constructor(createUIManager: (voice: VoiceController) => PanelViewModel) {
         this.createUIManager = createUIManager;
         this._initializeComponents();
@@ -98,15 +102,6 @@ export class AIScreenReader {
         this.screenshotAction = new ScreenshotAction(this.actionDependencies);
         this.contentAnalysisAction = new ContentAnalysisAction(this.actionDependencies);
         this.getElementAction = new GetElementAction(this.actionDependencies);
-        this.actionFlowController = new ActionFlowController(this.actionDependencies);
-
-        const commandProcessorActions = {
-            _executeScreenshot: () => this.screenshotAction.execute('visible'),
-            _executeScrollingScreenshot: () => this.screenshotAction.execute('scrolling'),
-            _executeContentAnalysis: this.contentAnalysisAction.execute.bind(this.contentAnalysisAction),
-            handleError: this.handleError.bind(this)
-        };
-        this.commandProcessor = new CommandProcessor(commandProcessorActions);
     }
 
     async initializeAll() {
@@ -173,14 +168,14 @@ export class AIScreenReader {
             onModeChangeLocal: this._withActionGuards(() => this.handleModeChange('local'), { checkConfig: false }),
             onModeChangeCloud: this._withActionGuards(() => this.handleModeChange('cloud'), { checkConfig: false }),
             onClear: this._withActionGuards(this.handleClear, { ignoreProcessing: true, checkConfig: false }),
+            onCancel: () => this.handleCancel(),
             onRemovePastedImage: () => this.handleRemovePastedImage(),
             onOpenOptions: () => this.handleOpenOptions(),
             onPaste: this.handlePaste.bind(this),
             onUserInputKeypress: (e: KeyboardEvent) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    this.voiceController.stopSpeaking();
-                    this.handleSendMessage();
+                    void this._withActionGuards(this.handleSendMessage)();
                 }
             }
         };
@@ -231,6 +226,14 @@ export class AIScreenReader {
 
     onStateChange(changes: { settingsChanged?: boolean }) {
         if (changes.settingsChanged) {
+            this.requestGeneration++;
+            this.agentSession?.clear();
+            this.agentSession = undefined;
+            this.agentSessionIdentity = undefined;
+            this.unsupportedAgentNoticeShown = false;
+            this.uiManager.hideThinkingIndicator();
+            this.voiceController.stopThinkingSoundLoop();
+            this.setProcessing(false);
             this.uiManager.updateModeUI(this.stateManager.getState().activeApiMode);
         }
     }
@@ -292,11 +295,58 @@ export class AIScreenReader {
     async handleModeChange(newMode: string) {
         this.voiceController.stopSpeaking();
         if (newMode === this.stateManager.getState().activeApiMode) return;
+        this.requestGeneration++;
+        this.agentSession?.clear();
+        this.agentSession = undefined;
+        this.agentSessionIdentity = undefined;
+        this.unsupportedAgentNoticeShown = false;
         await this.stateManager.setActiveApiMode(newMode);
         this.uiManager.updateModeUI(newMode);
         const modeName = newMode === 'local' ? 'Local' : 'Cloud';
         this.voiceController.speakText(`Switched to ${modeName} Mode.`);
         this.uiManager.focusUserInput();
+    }
+
+    async getAgentSession() {
+        const config = this.stateManager.getApiConfig();
+        const stored = await chrome.storage.local.get(agentCapabilitiesStorageKey);
+        if (!isAgentCapabilityVerified(config, stored[agentCapabilitiesStorageKey])) {
+            this.agentSession?.clear();
+            this.agentSession = undefined;
+            this.agentSessionIdentity = undefined;
+            return null;
+        }
+        const prompts = this.stateManager.getPrompts();
+        const responseLanguage = prompts.responseLanguage || 'en-US';
+        const promptKey = prompts.active_system_prompt_key || 'web_assistant';
+        const template = (prompts.system_prompt as Record<string, string>)[promptKey] || '';
+        const processed = this._getProcessedSystemPrompt(template);
+        const behaviorInstructions = /Auxiliary Tools/i.test(processed) ? processed.split(/(?:WORKFLOW|TOOLS):/i)[0] : processed;
+        const identity = JSON.stringify([agentCapabilityKey(config), config.cloudApiKey, responseLanguage, behaviorInstructions]);
+        if (this.agentSession && identity === this.agentSessionIdentity) return this.agentSession;
+        this.agentSession?.clear();
+        this.agentSessionIdentity = identity;
+        this.agentSession = createAgentSession({
+            model: createAgentModel(config),
+            responseLanguage: (availableResponseLanguages as Record<string, string>)[responseLanguage] || 'English (US)',
+            behaviorInstructions,
+            createExecutor: async (signal, userText) => {
+                let tab: chrome.tabs.Tab | undefined;
+                try { [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); } catch { /* Chat remains available without a tab. */ }
+                let origin = '';
+                try { origin = new URL(tab?.url || '').origin; } catch { /* Browser actions will fail closed. */ }
+                return createAgentBrowserExecutor({
+                    tabId: tab?.id || 0,
+                    origin,
+                    allowedOrigins: userRequestedOrigins(userText),
+                    signal,
+                    sendMessage: message => chrome.runtime.sendMessage(message),
+                    onProgress: tool => this.appendMessage('system', `Browser tool: ${tool.replace('browser_', '').replaceAll('_', ' ')}`),
+                    onFailure: (tool, code) => this.appendMessage('system', `${tool.replace('browser_', '').replaceAll('_', ' ')} failed (${code}).`),
+                });
+            },
+        });
+        return this.agentSession;
     }
 
     async handleSendMessage() {
@@ -312,6 +362,7 @@ export class AIScreenReader {
         }
         if (!userInput && !hasImageContext) return;
 
+        const generation = ++this.requestGeneration;
         this.setProcessing(true);
         this.voiceController.playSendSound();
 
@@ -333,9 +384,22 @@ export class AIScreenReader {
             const prompts = this.stateManager.getPrompts();
             const activePromptKey = prompts.active_system_prompt_key || 'web_assistant';
             const systemPromptTemplate = (prompts.system_prompt as Record<string, string>)[activePromptKey];
-            const systemPrompt = this._getProcessedSystemPrompt(systemPromptTemplate);
+            let systemPrompt = this._getProcessedSystemPrompt(systemPromptTemplate);
 
-            const responseContent = await this.apiService.sendRequest(
+            const session = await this.getAgentSession();
+            const agent = hasImageContext ? null : session;
+            if (generation !== this.requestGeneration) return;
+            if (!agent) {
+                if (/Auxiliary Tools/i.test(systemPrompt)) {
+                    systemPrompt = systemPrompt.split(/(?:WORKFLOW|TOOLS):/i)[0];
+                }
+                systemPrompt += '\nBrowser actions are unavailable in this chat. Answer normally and do not claim to operate the browser.';
+                if (!hasImageContext && !this.unsupportedAgentNoticeShown) {
+                    this.appendMessage('system', 'Browser actions are unavailable for this model until tool calling is verified.');
+                    this.unsupportedAgentNoticeShown = true;
+                }
+            }
+            const responseContent = agent ? await agent.send(userInput) : await this.apiService.sendRequest(
                 this.stateManager.getApiConfig(),
                 this.stateManager.getHistoryToSend(),
                 { prompt: userInput || "Analyze the image." },
@@ -343,12 +407,19 @@ export class AIScreenReader {
                 systemPrompt
             );
 
+            if (generation !== this.requestGeneration) return;
+
+            if (hasImageContext && session) {
+                session.appendExternalTurn(userInput || 'Analyze the image.', typeof responseContent === 'string' ? responseContent : JSON.stringify(responseContent));
+            }
+
             if (isPastedImageActive) {
                 this.stateManager.clearLastImageData();
             }
 
             await this.handleResponse(responseContent);
         } catch (error) {
+            if (generation !== this.requestGeneration) return;
             this.handleError('Message sending failed', error);
             if (this.stateManager.isProcessing()) {
                 this.setProcessing(false);
@@ -375,28 +446,16 @@ export class AIScreenReader {
         this.voiceController.stopThinkingSoundLoop();
         const responseText = (typeof responseContent === 'string') ? responseContent : JSON.stringify(responseContent);
         try {
-            const commandResult = this.commandProcessor.processResponse(responseText);
-            if (commandResult) {
-                if (commandResult === true) {
-                    this.appendMessage('assistant', '[{"action": "Done"}]', true);
-                    this.setProcessing(false);
-                } else if (commandResult.command === 'executeActions') {
-                    await this.actionFlowController.handleExecuteActionsRequest(commandResult.actions!);
-                } else if (commandResult.command === 'getElement') {
-                    await this.actionFlowController.handleGetElementRequest();
-                }
-            } else {
-                this.appendMessage('assistant', responseText, false);
-                this.setProcessing(false);
-                try {
-                    this.voiceController.speakResponse(responseText);
-                } catch (error) {
-                    console.error("Error during speech synthesis:", error);
-                    this.appendMessage('system', `Error speaking: ${error instanceof Error ? error.message : String(error)}`);
-                }
+            this.appendMessage('assistant', responseText, false);
+            this.setProcessing(false);
+            try {
+                this.voiceController.speakResponse(responseText);
+            } catch (error) {
+                console.error("Error during speech synthesis:", error);
+                this.appendMessage('system', `Error speaking: ${error instanceof Error ? error.message : String(error)}`);
             }
         } catch (processorError) {
-            this.handleError('Failed to process command from response', processorError);
+            this.handleError('Failed to process response', processorError);
             this.setProcessing(false);
         }
     }
@@ -414,7 +473,20 @@ export class AIScreenReader {
         this.setProcessing(false);
     }
 
+    handleCancel() {
+        this.requestGeneration++;
+        this.agentSession?.cancel();
+        this.uiManager.hideThinkingIndicator();
+        this.voiceController.stopThinkingSoundLoop();
+        this.setProcessing(false);
+        this.appendMessage('system', 'Stopped waiting for the response.');
+    }
+
     handleClear() {
+        this.requestGeneration++;
+        this.agentSession?.clear();
+        this.agentSession = undefined;
+        this.agentSessionIdentity = undefined;
         this.voiceController.stopSpeaking();
         this.voiceController.speakText('Conversation cleared.');
         this.uiManager.hideThinkingIndicator();

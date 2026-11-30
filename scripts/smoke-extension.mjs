@@ -22,18 +22,18 @@ if (upgrade) {
 }
 const requests = [];
 const server = createServer((request, response) => {
-  if (request.method === 'POST' && request.url === '/v1/chat/completions') {
+  if (request.method === 'POST' && request.url === '/api/chat') {
     let body = '';
     request.on('data', chunk => { body += chunk; });
     request.on('end', () => {
       requests.push(JSON.parse(body));
       response.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
-      response.end(JSON.stringify({ choices: [{ message: { content: 'Mock provider response' } }] }));
+      response.end(JSON.stringify({ message: { role: 'assistant', content: 'Mock provider response' }, done: true }));
     });
     return;
   }
   response.writeHead(200, { 'content-type': 'text/html' });
-  response.end('<!doctype html><title>Extension smoke test</title><body>Test page <button id="test-button" onclick="this.textContent=\'Clicked\'">Click me</button></body>');
+  response.end('<!doctype html><title>Extension smoke test</title><body>Test page <input id="test-input" aria-label="Search"> <button id="test-button" onclick="this.textContent=\'Clicked\'">Click me</button></body>');
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const browser = spawn(binary, [
@@ -135,7 +135,7 @@ try {
   assert.equal(state.panel.openPanelOnActionClick, true);
   const resources = await evaluate(`Promise.all(['sidepanel.html','options.html','permission/permission.html','readability.js'].map(async p => (await fetch(chrome.runtime.getURL(p))).ok))`);
   assert.ok(resources.every(Boolean));
-  await evaluate(`(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'local', localApiMode:'vllm', localApiUrl:'http://127.0.0.1:${server.address().port}', vllmModelName:'smoke-model'}}); })()`);
+  await evaluate(`(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'local', localApiMode:'ollama', ollamaApiUrl:'http://127.0.0.1:${server.address().port}', localMultimodalModel:'smoke-model'}}); })()`);
   let panelSession;
   for (const [page, selector] of [['sidepanel.html', '#user-input'], ['options.html', '#save-button']]) {
     const { targetId } = await call('Target.createTarget', { url: `chrome-extension://${id}/${page}` });
@@ -165,10 +165,6 @@ try {
       assert.ok(responseVisible, `Side panel did not display mock provider response: ${await evaluate(`document.querySelector('#conversation').textContent`, pageSession)}; requests=${requests.length}`);
       assert.equal(requests[0]?.model, 'smoke-model');
       assert.ok(JSON.stringify(requests[0]?.messages).includes('Hello from smoke test'));
-      const command = await evaluate(`window.aiScreenReader.commandProcessor.processResponse('"getElement"')`, pageSession);
-      assert.deepEqual(command, { command: 'getElement' });
-      const dispatched = await evaluate(`(() => { const processor = window.aiScreenReader.commandProcessor; const original = processor.actions._executeScreenshot; let calls = 0; processor.actions._executeScreenshot = () => calls++; try { return [processor.processResponse('takeScreenshot'), calls]; } finally { processor.actions._executeScreenshot = original; } })()`, pageSession);
-      assert.deepEqual(dispatched, [true, 1]);
       const rendering = await evaluate(`new Promise(resolve => {
         window.aiScreenReader.appendMessage('assistant', ${JSON.stringify('**bold** <img src=x onerror="window.__injected=true">\n\n```javascript\nconst answer = 42;\n```')});
         requestAnimationFrame(() => { const message = document.querySelector('#conversation .message-assistant:last-child'); resolve({ bold: message.querySelector('strong')?.textContent, dangerous: !!message.querySelector('[onerror]'), highlighted: !!message.querySelector('code.hljs .hljs-keyword'), copy: !!message.querySelector('.copy-button') }); });
@@ -180,7 +176,6 @@ try {
       const resourceCard = await evaluate(`(() => { const card = [...document.querySelectorAll('.card')].find(el => el.querySelector('h2')?.textContent === 'Resource'); return card && [...card.querySelectorAll('.resource-links a')].map(a => ({text: a.textContent.trim(), href: a.getAttribute('href'), target: a.target})); })()`, pageSession);
       assert.deepEqual(resourceCard, [
         { text: 'Get Gemini API Key', href: 'https://aistudio.google.com/welcome', target: '_blank' },
-        { text: 'Get Mistral API Key', href: 'https://mistral.ai/', target: '_blank' },
         { text: 'User Manual', href: 'https://github.com/vincentwun/A-Eye-Web-Chat-Assistant/blob/main/README.md', target: '_blank' },
       ]);
       const sliderBefore = await evaluate(`(() => { const input = document.querySelector('#ui-scale-slider'); return { min: input.min, max: input.max, step: input.step, value: input.value, label: input.getAttribute('aria-label'), display: document.querySelector('#ui-scale-value').textContent }; })()`, pageSession);
@@ -188,10 +183,8 @@ try {
       for (const [radio, visible, hidden] of [
         ['cloud-select-gemini', 'gemini-api-key-container', 'proxy-url-container'],
         ['cloud-select-gateway', 'proxy-url-container', 'gemini-api-key-container'],
-        ['cloud-select-mistral', 'mistral-api-key-container', 'gemini-api-key-container'],
         ['local-select-ollama', 'ollama-model-container', 'lmstudio-model-container'],
-        ['local-select-lmstudio', 'lmstudio-model-container', 'vllm-url-container'],
-        ['local-select-vllm', 'vllm-url-container', 'ollama-model-container'],
+        ['local-select-lmstudio', 'lmstudio-model-container', 'ollama-model-container'],
       ]) {
         const visibility = await evaluate(`(() => { document.getElementById(${JSON.stringify(radio)}).click(); return [!document.getElementById(${JSON.stringify(visible)}).classList.contains('hidden'), document.getElementById(${JSON.stringify(hidden)}).classList.contains('hidden')]; })()`, pageSession);
         assert.deepEqual(visibility, [true, true], `Incorrect settings visibility for ${radio}`);
@@ -229,10 +222,26 @@ try {
   assert.ok(dimensions?.dimensions?.clientHeight > 0, 'Screenshot dimensions must come from the active page');
   const elements = await evaluate(`chrome.runtime.sendMessage({type:'findElements'})`, panelSession);
   assert.ok(elements?.success && elements.elements.some(element => element.selector === '#test-button'), 'Page discovery must find the test button');
-  const action = await evaluate(`chrome.runtime.sendMessage({type:'executeActions',actions:[{action:'click',selector:'#test-button',text:'Click me'}]})`, panelSession);
-  assert.ok(action?.success, 'Page action message must succeed');
+  const start = await evaluate(`chrome.runtime.sendMessage({type:'agentStart',tabId:${tabId}})`, panelSession);
+  assert.equal(start?.ok, true, 'Browser task must start on the fixture tab');
+  const taskId = start.data.taskId;
+  const invoke = (tool, input) => evaluate(`chrome.runtime.sendMessage(${JSON.stringify({type:'agentExecute', taskId, tool, input})})`, panelSession);
+  const navigation = await invoke('browser_navigate', { url: `http://127.0.0.1:${server.address().port}/next` });
+  assert.equal(navigation.ok, true, 'Navigation must reach the requested fixture URL');
+  let snapshot = await invoke('browser_snapshot', {});
+  assert.equal(snapshot.ok, true, 'Browser snapshot must succeed');
+  const input = snapshot.data.elements.find(element => element.role === 'input' && element.name === 'Search');
+  assert.ok(input, 'Browser snapshot must identify the input');
+  assert.equal((await invoke('browser_type', { ref: input.ref, text: 'hello' })).ok, true, 'Typing must succeed');
+  assert.equal(await evaluate(`chrome.scripting.executeScript({target:{tabId:${tabId}},func:() => document.querySelector('#test-input').value}).then(result => result[0].result)`), 'hello');
+  snapshot = await invoke('browser_snapshot', {});
+  assert.equal(snapshot.ok, true, 'A fresh snapshot must succeed after typing');
+  const button = snapshot.data.elements.find(element => element.role === 'button' && element.name === 'Click me');
+  assert.ok(button, 'Browser snapshot must identify the button');
+  assert.equal((await invoke('browser_click', { ref: button.ref })).ok, true, 'Click dispatch must succeed');
   const buttonText = await evaluate(`chrome.scripting.executeScript({target:{tabId:${tabId}},func:() => document.querySelector('#test-button').textContent}).then(result => result[0].result)`);
   assert.equal(buttonText, 'Clicked');
+  assert.equal((await evaluate(`chrome.runtime.sendMessage(${JSON.stringify({type:'agentCancel', taskId})})`, panelSession)).ok, true);
   console.log(`PASS ${path.basename(binary)}${upgrade ? ' upgrade' : ''}: settings, chat, microphone, page messaging, actions and resources`);
 } finally {
   await call('Browser.close').catch(() => browser.kill());

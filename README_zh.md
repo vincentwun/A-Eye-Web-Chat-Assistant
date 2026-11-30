@@ -27,7 +27,7 @@
 
 ---
 
-A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano, Ollama, LM Studio和vLLM）或功能強大的雲端 AI 服務 (Google Gemini和Mistral AI)。
+A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano、Ollama 和 LM Studio）或功能強大的雲端 AI 服務（Google Gemini）。
 
 ![architecture](images/architecture_v3.png)
 
@@ -132,15 +132,6 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 2.  點擊 `Get API Key` > `Create API Key`。
 3.  複製您的 API 金鑰。
 4.  在擴充功能的 **設定** 頁面，將其貼上至「Gemini API Key」欄位。
-
----
-
-#### Mistral AI API Key
-1.  前往 [Mistral AI 平台](https://console.mistral.ai/)。
-2.  註冊或登入您的帳號。
-3.  導航至「Try the API」>「API Keys」頁面，建立一個新的 API 金鑰。
-4.  複製您的 API 金鑰。
-5.  在擴充功能的 **設定** 頁面，將其貼上至「Mistral API Key」欄位。
 
 ---
 

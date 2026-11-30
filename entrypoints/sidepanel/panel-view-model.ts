@@ -19,6 +19,7 @@ type PanelHandlers = {
   onScreenshot(): void; onScrollingScreenshot(): void; onAnalyzeContent(): void;
   onGetElements(): void; onSendMessage(): void; onToggleVoice(): void; onRepeat(): void;
   onModeChangeLocal(): void; onModeChangeCloud(): void; onClear(): void;
+  onCancel(): void;
   onRemovePastedImage(): void; onOpenOptions(): void;
   onPaste(event: ClipboardEvent): void; onUserInputKeypress(event: KeyboardEvent): void;
 };

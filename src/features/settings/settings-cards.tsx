@@ -9,11 +9,7 @@ import { fieldValue, useOptions } from "./optionsContext";
 import { ollamaModels, lmstudioModels } from "./modelChoices";
 
 type ServiceOption = { id: string; value: string; label: string };
-const geminiModels = [
-  "gemini-2.5-flash",
-  "gemma-4-26b-a4b-it",
-  "gemma-4-31b-it",
-];
+const geminiModels = ["gemini-2.5-flash", "gemma-4-26b-a4b-it", "gemma-4-31b-it"];
 
 function ModelOptions({ groups }: { groups: Record<string, string[]> }) {
   return (
@@ -85,16 +81,14 @@ export function CloudSettings() {
                 value: "gateway",
                 label: "Vertex AI",
               },
-              {
-                id: "cloud-select-mistral",
-                value: "mistral",
-                label: "Mistral",
-              },
             ]}
           />
         </div>
-        {!["gemini", "gateway", "mistral"].includes(data.cloud) && (
-          <p>Previously selected cloud service is no longer supported. Select a service to continue.</p>
+        {!["gemini", "gateway"].includes(data.cloud) && (
+          <p>
+            Previously selected cloud service is no longer supported. Select a
+            service to continue.
+          </p>
         )}
         <div id="cloud-settings-container">
           <div
@@ -162,37 +156,6 @@ export function CloudSettings() {
               ))}
             </select>
           </div>
-          <div
-            id="mistral-api-key-container"
-            className={`form-group${visible.mistral ? "" : " hidden"}`}
-          >
-            <label htmlFor="mistral-api-key-input">Mistral API Key</label>
-            <input
-              type="password"
-              id="mistral-api-key-input"
-              data-storage-key="mistralApiKey"
-              data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "mistralApiKey")}
-              placeholder="Enter your Mistral API Key"
-            />
-          </div>
-          <div
-            id="mistral-model-container"
-            className={`form-group${visible.mistral ? "" : " hidden"}`}
-          >
-            <label htmlFor="mistral-model-name-select">
-              Mistral Model Name
-            </label>
-            <select
-              id="mistral-model-name-select"
-              data-storage-key="mistralModelName"
-              data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "mistralModelName")}
-            >
-              <option value="pixtral-large-latest">Pixtral Large</option>
-              <option value="mistral-medium-latest">Mistral Medium</option>
-            </select>
-          </div>
         </div>
       </div>
     </>
@@ -219,7 +182,6 @@ export function LocalSettings() {
                 value: "lmstudio",
                 label: "LM Studio",
               },
-              { id: "local-select-vllm", value: "vllm", label: "vLLM" },
               {
                 id: "local-select-gemini-nano",
                 value: "gemini-nano",
@@ -228,24 +190,23 @@ export function LocalSettings() {
             ]}
           />
         </div>
-        <div
-          id="vllm-url-container"
-          className={`form-group${visible.vllm ? "" : " hidden"}`}
-        >
-          <label htmlFor="vllm-url-input">vLLM Server URL</label>
-          <input
-            type="text"
-            id="vllm-url-input"
-            data-storage-key="localApiUrl"
-            data-storage-type="settings"
-            defaultValue={fieldValue(data, "settings", "localApiUrl")}
-            placeholder="e.g., http://localhost:8000"
-          />
-        </div>
+        {!['ollama', 'lmstudio', 'gemini-nano'].includes(data.local) && (
+          <p>Previously selected local service is no longer supported. Select a service to continue.</p>
+        )}
         <div
           id="ollama-model-container"
           className={visible.ollama ? "" : "hidden"}
         >
+          <div className="form-group">
+            <label htmlFor="ollama-url-input">Ollama Server URL</label>
+            <input
+              type="text"
+              id="ollama-url-input"
+              data-storage-key="ollamaApiUrl"
+              data-storage-type="settings"
+              defaultValue={fieldValue(data, "settings", "ollamaApiUrl")}
+            />
+          </div>
           <div className="form-group">
             <label htmlFor="ollama-model-name-select">Ollama Model Name</label>
             <select
@@ -320,20 +281,6 @@ export function LocalSettings() {
             />
           </div>
         </div>
-        <div
-          id="vllm-model-container"
-          className={`form-group${visible.vllm ? "" : " hidden"}`}
-        >
-          <label htmlFor="vllm-model-name-input">vLLM Model Name</label>
-          <input
-            type="text"
-            id="vllm-model-name-input"
-            data-storage-key="vllmModelName"
-            data-storage-type="settings"
-            defaultValue={fieldValue(data, "settings", "vllmModelName")}
-            placeholder="Enter vLLM model name"
-          />
-        </div>
       </div>
     </>
   );
@@ -345,22 +292,6 @@ export function Preferences() {
     <>
       <h2>Preferences</h2>
       <div>
-        <div className="llm-preferences form-group">
-          <label htmlFor="role-select">Role</label>
-          <select
-            id="role-select"
-            data-storage-key="active_system_prompt_key"
-            data-storage-type="prompts"
-            defaultValue={fieldValue(
-              data,
-              "prompts",
-              "active_system_prompt_key",
-            )}
-          >
-            <option value="web_assistant">Web Assistant</option>
-            <option value="teacher">Study Mode</option>
-          </select>
-        </div>
         <div className="llm-preferences form-group">
           <label htmlFor="response-language-select">AI Response Language</label>
           <select

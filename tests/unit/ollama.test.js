@@ -29,6 +29,13 @@ test('rejects a missing model before making a request', async () => {
   assert.equal(called, false);
 });
 
+test('uses a configured Ollama server for ordinary chat', async () => {
+  let url;
+  globalThis.fetch = async target => { url = target; return { ok: true, json: async () => ({ message: { content: 'ok' } }) }; };
+  await sendOllamaRequest({ localMultimodalModel: 'x', ollamaApiUrl: 'http://127.0.0.1:2222' }, [{ role: 'user', content: 'hello' }]);
+  assert.equal(url, 'http://127.0.0.1:2222/api/chat');
+});
+
 test('reports the Ollama HTTP status and error detail to the caller', async () => {
   globalThis.fetch = async () => new Response(JSON.stringify({ error: 'model missing' }), {
     status: 404, statusText: 'Not Found', headers: { 'content-type': 'application/json' },

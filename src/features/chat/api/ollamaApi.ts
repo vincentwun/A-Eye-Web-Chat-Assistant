@@ -1,13 +1,14 @@
 import { Ollama } from 'ollama/browser';
 import type { StandardMessage } from './apiService.ts';
+import { ollamaEndpoint } from '../../settings/ollamaEndpoint.ts';
 
 export async function sendOllamaRequest(
-  apiConfig: { localMultimodalModel?: string },
+  apiConfig: { localMultimodalModel?: string; ollamaApiUrl?: string },
   standardMessages: StandardMessage[]
 ) {
   if (!apiConfig.localMultimodalModel) throw new Error('Ollama model name is not set.');
 
-  const client = new Ollama({ host: 'http://localhost:11434' });
+  const client = new Ollama({ host: ollamaEndpoint(apiConfig.ollamaApiUrl) });
   const data: { message?: { content?: unknown }; error?: string; response?: string } = await client.chat({
     model: apiConfig.localMultimodalModel,
     messages: standardMessages.map(msg => ({

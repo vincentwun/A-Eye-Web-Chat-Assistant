@@ -1,9 +1,9 @@
 import { defaultApiSettings, settingsStorageKey } from '../features/settings/apiRoute.ts';
 import { defaultPrompts, promptsStorageKey } from '../features/settings/prompts.ts';
 import { defaultVoiceSettings, voiceSettingsStorageKey } from '../features/settings/languagesSettings.ts';
-import { executeJSON } from '../features/browser-agent/pageAction.ts';
 import { findElementsOnPage } from '../features/browser-agent/getElement.ts';
 import { getPageDimensions } from './backgroundUtils.ts';
+import { createAgentDispatcher } from './agentDispatcher.ts';
 
 async function initializeDefaultSettings() {
   console.log('Checking and initializing default settings...');
@@ -35,6 +35,7 @@ async function initializeDefaultSettings() {
 }
 
 export function registerBackgroundListeners() {
+  const dispatchAgent = createAgentDispatcher({ extensionId: chrome.runtime.id, sidePanelUrl: chrome.runtime.getURL('sidepanel.html'), tabs: chrome.tabs, scripting: chrome.scripting });
   chrome.runtime.onInstalled.addListener(async (details) => {
     if (details.reason === 'install') {
       console.log('Extension installed. Initializing default settings...');
@@ -68,21 +69,13 @@ export function registerBackgroundListeners() {
   });
 
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request && ['agentStart', 'agentExecute', 'agentCancel'].includes(request.type)) {
+      dispatchAgent(request, sender).then(sendResponse, () => sendResponse({ ok: false, code: 'ACTION_FAILED', message: 'The request could not be completed.', retryable: false }));
+      return true;
+    }
     console.log(`Background received message type: ${request.type}`);
 
-    if (request.type === 'executeActions' && Array.isArray(request.actions)) {
-      executeJSON(request.actions)
-        .then(results => {
-          console.log('JSON Actions completed.', results);
-          sendResponse({ success: true, results });
-        })
-        .catch(error => {
-          console.error('JSON Action execution failed:', error);
-          sendResponse({ success: false, error: error.message });
-        });
-      return true;
-
-    } else if (request.type === 'findElements') {
+    if (request.type === 'findElements') {
       findElementsOnPage()
         .then(sendResponse)
         .catch(error => {

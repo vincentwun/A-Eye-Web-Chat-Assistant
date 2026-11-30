@@ -34,3 +34,32 @@ test('cancelled queued operations do not execute and failures do not block the q
   await assert.rejects(run(async () => { executed = true; }), /cancel/i);
   assert.equal(executed, false);
 });
+
+test('a timed-out operation prevents later queued actions from executing', async () => {
+  const { createExecutionQueue } = await import('../../src/features/browser-agent/executionQueue.ts');
+  const run = createExecutionQueue({ timeoutMs: 20 });
+  let release;
+  let executed = false;
+  const first = run(() => new Promise(resolve => { release = resolve; }));
+  const second = run(async () => { executed = true; });
+  await assert.rejects(Promise.race([first, new Promise((_, reject) => setTimeout(() => reject(new Error('Operation did not time out')), 100))]), error => error.code === 'TIMEOUT');
+  await assert.rejects(second, error => error.code === 'TIMEOUT');
+  release();
+  assert.equal(executed, false);
+});
+
+test('cancellation stops waiting for an in-flight operation and prevents queued actions', async () => {
+  const { createExecutionQueue } = await import('../../src/features/browser-agent/executionQueue.ts');
+  const controller = new AbortController();
+  const run = createExecutionQueue({ signal: controller.signal });
+  let release;
+  let executed = false;
+  const first = run(() => new Promise(resolve => { release = resolve; }));
+  const second = run(async () => { executed = true; });
+  await Promise.resolve();
+  controller.abort();
+  await assert.rejects(Promise.race([first, new Promise((_, reject) => setTimeout(() => reject(new Error('Cancellation did not complete')), 100))]), error => error.code === 'CANCELLED');
+  await assert.rejects(second, error => error.code === 'CANCELLED');
+  release();
+  assert.equal(executed, false);
+});

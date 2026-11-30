@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { cloudVisibility, localVisibility } from '../../src/features/settings/serviceVisibility.ts';
 
 test('cloud service shows only its configuration fields', () => {
-  assert.deepEqual(cloudVisibility('gemini'), { gateway: false, geminiKey: true, geminiModel: true, mistral: false });
-  assert.deepEqual(cloudVisibility('gateway'), { gateway: true, geminiKey: false, geminiModel: true, mistral: false });
-  assert.deepEqual(cloudVisibility('mistral'), { gateway: false, geminiKey: false, geminiModel: false, mistral: true });
+  assert.deepEqual(cloudVisibility('gemini'), { gateway: false, geminiKey: true, geminiModel: true });
+  assert.deepEqual(cloudVisibility('gateway'), { gateway: true, geminiKey: false, geminiModel: true });
+  assert.deepEqual(cloudVisibility('mistral'), { gateway: false, geminiKey: false, geminiModel: false });
 });
 
 test('local service shows its model and URL fields', () => {
-  assert.deepEqual(localVisibility('ollama'), { ollama: true, lmstudio: false, vllm: false });
-  assert.deepEqual(localVisibility('lmstudio'), { ollama: false, lmstudio: true, vllm: false });
-  assert.deepEqual(localVisibility('vllm'), { ollama: false, lmstudio: false, vllm: true });
-  assert.deepEqual(localVisibility('gemini-nano'), { ollama: false, lmstudio: false, vllm: false });
+  assert.deepEqual(localVisibility('ollama'), { ollama: true, lmstudio: false });
+  assert.deepEqual(localVisibility('lmstudio'), { ollama: false, lmstudio: true });
+  assert.deepEqual(localVisibility('vllm'), { ollama: false, lmstudio: false });
+  assert.deepEqual(localVisibility('gemini-nano'), { ollama: false, lmstudio: false });
 });

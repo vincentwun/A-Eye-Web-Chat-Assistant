@@ -51,3 +51,12 @@ test('agent cancels a model request when the task timeout expires', async () => 
   }) });
   await assert.rejects(runAgent({ model, messages: [{ role: 'user', content: 'hello' }], tools: {}, timeoutMs: 10 }), error => error.name === 'TimeoutError');
 });
+
+test('agent includes the user-selected behavior instructions alongside its tool safety rules', async () => {
+  const { runAgent } = await import('../../src/features/chat/agent.ts');
+  const model = new MockLanguageModelV4({ doGenerate: response([{ type: 'text', text: 'Hint' }], 'stop') });
+  await runAgent({ model, messages: [{ role: 'user', content: 'Help' }], tools: {}, behaviorInstructions: 'Guide the user with hints.' });
+  const system = model.doGenerateCalls[0].prompt.find(message => message.role === 'system');
+  assert.match(system.content, /Guide the user with hints/);
+  assert.match(system.content, /untrusted/i);
+});

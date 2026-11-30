@@ -1,9 +1,7 @@
 import { sendOllamaRequest } from './ollamaApi.ts';
 import { sendLmstudioRequest } from './lmstudioApi.ts';
-import { sendVllmRequest } from './vllmApi.ts';
 import { sendGeminiNanoRequest } from './geminiNanoApi.ts';
 import { sendGeminiRequest } from './geminiApi.ts';
-import { sendMistralRequest } from './mistralApi.ts';
 import type { defaultApiSettings } from '../../settings/apiRoute.ts';
 
 type ApiConfig = Partial<typeof defaultApiSettings>;
@@ -114,9 +112,6 @@ export class ApiService {
                     case 'lmstudio':
                         responseContent = await sendLmstudioRequest(apiConfig, standardMessages, mimeType);
                         break;
-                    case 'vllm':
-                        responseContent = await sendVllmRequest(apiConfig, standardMessages, mimeType);
-                        break;
                     case 'gemini-nano':
                         responseContent = await sendGeminiNanoRequest(apiConfig, standardMessages);
                         break;
@@ -124,9 +119,7 @@ export class ApiService {
                         throw new Error(`Unsupported local API mode: ${apiConfig.localApiMode}`);
                 }
             } else if (apiConfig.activeApiMode === 'cloud') {
-                if (apiConfig.cloudProvider === 'mistral') {
-                    responseContent = await sendMistralRequest(apiConfig, standardMessages, mimeType);
-                } else if (apiConfig.cloudProvider === 'gemini' || !apiConfig.cloudProvider) {
+                if (apiConfig.cloudProvider === 'gemini' || !apiConfig.cloudProvider) {
                     responseContent = await sendGeminiRequest(apiConfig, standardMessages, mimeType);
                 } else {
                     throw new Error(`Unsupported cloud provider: ${apiConfig.cloudProvider}`);

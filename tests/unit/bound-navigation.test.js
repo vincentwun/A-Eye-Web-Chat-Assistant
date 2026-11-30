@@ -52,3 +52,23 @@ test('bound navigation waits for a loading tab to finish before reporting the fi
   const result = await navigateBoundTab({ tabId: 7, origin: 'https://example.com' }, 'https://example.com/next', tabs, { timeoutMs: 100, pollMs: 1 });
   assert.deepEqual(result, { ok: true, data: { url: 'https://example.com/next' } });
 });
+
+test('bound navigation can use another origin explicitly authorized for the task', async () => {
+  const { navigateBoundTab } = await import('../../src/features/browser-agent/boundNavigation.ts');
+  let tab = { id: 7, url: 'https://example.com/start', status: 'complete' };
+  const tabs = { get: async () => tab, update: async (id, changes) => { tab = { ...tab, url: changes.url }; } };
+  const result = await navigateBoundTab({ tabId: 7, origin: 'https://example.com', allowedOrigins: ['https://example.com', 'https://other.example'] }, 'https://other.example/path', tabs);
+  assert.deepEqual(result, { ok: true, data: { url: 'https://other.example/path' } });
+});
+
+test('cross-origin navigation waits while the authorized tab still reports its previous URL', async () => {
+  const { navigateBoundTab } = await import('../../src/features/browser-agent/boundNavigation.ts');
+  let updated = false;
+  let checks = 0;
+  const tabs = {
+    get: async () => !updated || ++checks === 1 ? { id: 7, url: 'https://example.com/start', status: 'complete' } : { id: 7, url: 'https://other.example/path', status: 'complete' },
+    update: async () => { updated = true; },
+  };
+  const result = await navigateBoundTab({ tabId: 7, origin: 'https://example.com', allowedOrigins: ['https://example.com', 'https://other.example'] }, 'https://other.example/path', tabs, { timeoutMs: 100, pollMs: 1 });
+  assert.equal(result.ok, true);
+});

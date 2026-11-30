@@ -24,12 +24,10 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
-    "@ai-sdk/mistral": "^4.0.91",
     "@ai-sdk/openai-compatible": "^3.0.96",
     "@fortawesome/fontawesome-free": "^7.0.0",
     "@google/genai": "^3.6.1",
     "@lmstudio/sdk": "^2.1.0",
-    "@mistralai/mistralai": "^1.15.1",
     "@mozilla/readability": "^0.6.0",
     "ai": "^7.0.184",
     "dompurify": "^3.5.0",

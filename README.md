@@ -27,7 +27,7 @@
 
 ---
 
-A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama, LM Studio and vLLM) or powerful cloud AI services (Google Gemini and Mistral AI).
+A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or powerful cloud AI services (Google Gemini).
 
 ![architecture](images/architecture_v3.png)
 
@@ -142,15 +142,6 @@ Ideal for maximum power and performance.
 2.  Click `Get API Key` > `Create API Key`.
 3.  Copy the key.
 4.  In the extension's **Settings**, paste it into the "Cloud API Key" field.
-
----
-
-#### Mistral AI API Key
-1.  Visit [Mistral AI Platform](https://console.mistral.ai/).
-2.  Register or log in to your account.
-3.  Navigate to the 'Try the API' > 'API Keys' and create a new API key.
-4.  Copy your API key.
-5.  In the extension's **Settings**, paste it into the "Mistral API Key" field.
 
 ---
 #### Cloud Platform: Google Cloud Platform (Vertex AI)

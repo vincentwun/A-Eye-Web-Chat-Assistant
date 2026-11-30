@@ -9,7 +9,6 @@ test('agent provider factory uses the selected provider and configured model', a
   assert.equal(typeof createAgentModel, 'function');
   const configs = [
     [{ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'key', cloudModelName: 'gemini-custom' }, 'gemini-custom', 'google'],
-    [{ activeApiMode: 'cloud', cloudProvider: 'mistral', mistralApiKey: 'key', mistralModelName: 'mistral-custom' }, 'mistral-custom', 'mistral'],
     [{ activeApiMode: 'local', localApiMode: 'ollama', localMultimodalModel: 'qwen-custom' }, 'qwen-custom', 'ollama'],
   ];
   for (const [config, id, provider] of configs) {
@@ -17,6 +16,11 @@ test('agent provider factory uses the selected provider and configured model', a
     assert.equal(model.modelId, id);
     assert.match(model.provider, new RegExp(provider));
   }
+});
+
+test('legacy Mistral settings remain unsupported by the agent provider', async () => {
+  const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
+  assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'mistral', mistralApiKey: 'key', mistralModelName: 'legacy-model' }), /unsupported/i);
 });
 
 test('agent provider factory rejects missing credentials and unsupported proxy or provider', async () => {
@@ -41,6 +45,18 @@ test('Ollama agent sends requests to its existing local endpoint without duplica
   assert.equal(destination, 'http://localhost:11434/v1/chat/completions');
 });
 
+test('Ollama agent uses the configured server and does not append v1 twice', async () => {
+  const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
+  let destination;
+  const fetch = async url => {
+    destination = String(url);
+    return Response.json({ id: 'id', object: 'chat.completion', created: 1, model: 'qwen', choices: [{ index: 0, message: { role: 'assistant', content: 'hello' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } });
+  };
+  const model = createAgentModel({ activeApiMode: 'local', localApiMode: 'ollama', localMultimodalModel: 'qwen', ollamaApiUrl: 'http://127.0.0.1:2222/v1/' }, fetch);
+  await generateText({ model, prompt: 'hello' });
+  assert.equal(destination, 'http://127.0.0.1:2222/v1/chat/completions');
+});
+
 test('Ollama-compatible transport preserves tool calls and results through the agent', async () => {
   const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
   const requests = [];
@@ -61,39 +77,51 @@ test('Ollama-compatible transport preserves tool calls and results through the a
   assert.deepEqual(JSON.parse(returned.content), { ok: true, data: { url: 'https://example.com/' } });
 });
 
-for (const provider of ['gemini', 'mistral']) {
-  test(`${provider} transport preserves tool calls and results through the agent`, async () => {
+test('gemini transport preserves tool calls and results through the agent', async () => {
     const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
     const requests = [];
     const fetch = async (url, init) => {
       requests.push(JSON.parse(init.body));
-      if (provider === 'gemini') {
-        const part = requests.length === 1
-          ? { functionCall: { id: 'nav-id', name: 'browser_navigate', args: { url: 'https://example.com/' } } }
-          : { text: 'Opened.' };
-        return Response.json({ candidates: [{ content: { role: 'model', parts: [part] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } });
-      }
-      const message = requests.length === 1
-        ? { role: 'assistant', content: null, tool_calls: [{ id: 'nav-id', type: 'function', function: { name: 'browser_navigate', arguments: '{"url":"https://example.com/"}' } }] }
-        : { role: 'assistant', content: 'Opened.' };
-      return Response.json({ id: 'id', object: 'chat.completion', created: 1, model: 'model', choices: [{ index: 0, message, finish_reason: requests.length === 1 ? 'tool_calls' : 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } });
+      const part = requests.length === 1
+        ? { functionCall: { id: 'nav-id', name: 'browser_navigate', args: { url: 'https://example.com/' } } }
+        : { text: 'Opened.' };
+      return Response.json({ candidates: [{ content: { role: 'model', parts: [part] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } });
     };
-    const config = provider === 'gemini'
-      ? { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudModelName: 'model', cloudApiKey: 'key' }
-      : { activeApiMode: 'cloud', cloudProvider: 'mistral', mistralModelName: 'model', mistralApiKey: 'key' };
+    const config = { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudModelName: 'model', cloudApiKey: 'key' };
     const model = createAgentModel(config, fetch);
     const tools = createBrowserTools({ navigate: async url => ({ ok: true, data: { url } }) });
     const result = await runAgent({ model, messages: [{ role: 'user', content: 'Open example.com' }], tools });
     assert.equal(result.text, 'Opened.');
-    if (provider === 'gemini') {
-      const parts = requests[1].contents.flatMap(content => content.parts);
-      const toolResult = parts.find(part => part.functionResponse)?.functionResponse;
-      assert.equal(toolResult.name, 'browser_navigate');
-      assert.deepEqual(toolResult.response.content, { ok: true, data: { url: 'https://example.com/' } });
-    } else {
-      const toolResult = requests[1].messages.find(message => message.role === 'tool');
-      assert.equal(toolResult.tool_call_id, 'nav-id');
-      assert.deepEqual(JSON.parse(toolResult.content), { ok: true, data: { url: 'https://example.com/' } });
-    }
+    const parts = requests[1].contents.flatMap(content => content.parts);
+    const toolResult = parts.find(part => part.functionResponse)?.functionResponse;
+    assert.equal(toolResult.name, 'browser_navigate');
+    assert.deepEqual(toolResult.response.content, { ok: true, data: { url: 'https://example.com/' } });
+  });
+
+for (const modelId of ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']) {
+  test(`${modelId} sends browser tool results back through the Gemini transport`, async () => {
+    const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
+    const requests = [];
+    const replies = [
+      { functionCall: { name: 'browser_navigate', args: { url: 'https://example.com/' } } },
+      { functionCall: { name: 'browser_snapshot', args: {} } },
+      { text: 'The page is open.' },
+    ];
+    const fetch = async (url, init) => {
+      requests.push({ url: String(url), body: JSON.parse(init.body) });
+      return Response.json({ candidates: [{ content: { role: 'model', parts: [replies[requests.length - 1]] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } });
+    };
+    const model = createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: modelId, cloudApiKey: 'test-key' }, fetch);
+    const tools = createBrowserTools({
+      navigate: async url => ({ ok: true, data: { url } }),
+      snapshot: async () => ({ ok: true, data: { title: 'Example', elements: [] } }),
+    });
+    const result = await runAgent({ model, messages: [{ role: 'user', content: 'Open example.com and inspect it.' }], tools });
+    assert.equal(result.text, 'The page is open.');
+    assert.equal(requests.length, 3);
+    assert.ok(requests.every(request => request.url.includes(`/models/${modelId}:generateContent`)));
+    const returned = requests[2].body.contents.flatMap(content => content.parts).filter(part => part.functionResponse).map(part => part.functionResponse);
+    assert.deepEqual(returned.map(item => item.name), ['browser_navigate', 'browser_snapshot']);
+    assert.deepEqual(returned[1].response.content, { ok: true, data: { title: 'Example', elements: [] } });
   });
 }

@@ -2,7 +2,7 @@ type Tab = { id?: number; url?: string; status?: string };
 type Tabs = { get(id: number): Promise<Tab>; update(id: number, changes: { url: string }): Promise<unknown> };
 
 export async function navigateBoundTab(
-  task: { tabId: number; origin: string; signal?: AbortSignal },
+  task: { tabId: number; origin: string; allowedOrigins?: string[]; signal?: AbortSignal },
   target: string,
   tabs: Tabs = chrome.tabs,
   options: { timeoutMs?: number; pollMs?: number } = {},
@@ -10,7 +10,7 @@ export async function navigateBoundTab(
   const failure = (code: string, message: string) => ({ ok: false as const, code, message, retryable: false });
   try {
     const url = new URL(target);
-    if (!Number.isInteger(task.tabId) || task.tabId <= 0 || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.origin !== task.origin) {
+    if (!Number.isInteger(task.tabId) || task.tabId <= 0 || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || !(task.allowedOrigins ?? [task.origin]).includes(url.origin)) {
       return failure('SCOPE_REJECTED', 'Navigation is outside the authorized scope.');
     }
     if (task.signal?.aborted) return failure('CANCELLED', 'Task cancelled.');
@@ -25,7 +25,7 @@ export async function navigateBoundTab(
     do {
       if (task.signal?.aborted) return failure('CANCELLED', 'Task cancelled.');
       const after = await tabs.get(task.tabId);
-      if (after.id !== task.tabId || !after.url || new URL(after.url).origin !== task.origin) {
+      if (after.id !== task.tabId || !after.url || (new URL(after.url).origin !== url.origin && after.url !== before.url)) {
         return failure('SCOPE_CHANGED', 'The tab left the authorized scope.');
       }
       if (after.status === 'loading') sawLoading = true;
