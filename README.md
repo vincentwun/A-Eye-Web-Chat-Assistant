@@ -33,6 +33,8 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
 
 ### Architecture
 
+![A-Eye architecture overview](images/architecture/architecture_v3.png)
+
 [Editable architecture diagram (.drawio)](images/architecture/architecture_v6.drawio)
 
 #### Tech Stack
