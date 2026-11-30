@@ -52,7 +52,7 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
 
 -   **Install the Extension**
     *   **Recommended**: Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/a-eye-web-chat-assistant/cdjignhknhdkldbjijipaaamodpfjflp).
-    *   **Manual**: Download the code, go to `chrome://extensions`, enable "Developer mode", click "Load unpacked", and select the `src` folder.
+    *   **Manual**: Download the source code and run `npm ci` and `npm run build` from the project root with Node.js 24 or later. In Chrome, go to `chrome://extensions`, enable "Developer mode", click "Load unpacked", and select the generated `.output/chrome-mv3` folder.
 
 
 ## Configuration: Setting Up Your AI

@@ -29,13 +29,14 @@ export async function verifyLiveModel(model, config) {
   try { report.twoStepTools = await verifyAgentCapability(config, storage, model); } catch { /* Report failure without exposing provider errors. */ }
 
   try {
+    const fixtureUrl = 'https://example.com/';
     const calls = [];
     const tools = createBrowserTools({
-      navigate: async url => { calls.push('navigate'); return { ok: true, data: { url } }; },
+      navigate: async url => { calls.push(url); return { ok: true, data: { url } }; },
       snapshot: async () => { calls.push('snapshot'); return { ok: true, data: { title: 'Fixture Page', elements: [] } }; },
     });
-    const result = await runAgent({ model, messages: [{ role: 'user', content: 'Open https://example.com/ and inspect the page title.' }], tools, timeoutMs: 90_000 });
-    report.browserTools = calls.join(',') === 'navigate,snapshot' && !!result.text.trim();
+    const result = await runAgent({ model, messages: [{ role: 'user', content: `Open ${fixtureUrl} and inspect the page title.` }], tools, timeoutMs: 90_000 });
+    report.browserTools = calls.length === 2 && calls[0] === fixtureUrl && calls[1] === 'snapshot' && !!result.text.trim();
   } catch { /* Browser execution is simulated, not a real browser test. */ }
   return report;
 }

@@ -19,6 +19,17 @@ test('live verification reports chat, single tool, sequential tools, and browser
   assert.deepEqual(report, { chat: true, singleTool: true, twoStepTools: true, browserTools: true });
 });
 
+test('live verification fails the browser task when the model navigates to the wrong URL', async () => {
+  const { verifyLiveModel } = await import('../../scripts/verify-live-agent.mjs');
+  const model = new MockLanguageModelV4({ doGenerate: [
+    response([{ type: 'text', text: '4' }], 'stop'), call('one', 'probe', { value: 'first' }), answer(),
+    call('two', 'capability_probe', { value: 'first' }), call('three', 'capability_probe', { value: 'second' }), answer(),
+    call('four', 'browser_navigate', { url: 'https://example.com/wrong' }), call('five', 'browser_snapshot', {}), answer(),
+  ] });
+  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: 'test' });
+  assert.deepEqual(report, { chat: true, singleTool: true, twoStepTools: true, browserTools: false });
+});
+
 test('live verification reports a failed chat and continues checking other capabilities', async () => {
   const { verifyLiveModel } = await import('../../scripts/verify-live-agent.mjs').catch(() => ({}));
   assert.equal(typeof verifyLiveModel, 'function');

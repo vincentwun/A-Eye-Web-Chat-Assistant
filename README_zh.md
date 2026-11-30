@@ -50,7 +50,7 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 
 -   **安裝擴充功能**
     *   **推薦方式**：由 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/a-eye-web-chat-assistant/cdjignhknhdkldbjijipaaamodpfjflp)安裝。
-    *   **手動安裝**：下載程式碼，在 Chrome 前往 `chrome://extensions`，啟用右上角的「開發人員模式」，然後點擊「載入未封裝項目」，並選取解壓縮後的 `src` 資料夾。
+    *   **手動安裝**：下載原始碼，使用 Node.js 24 或更新版本，在專案根目錄依序執行 `npm ci` 和 `npm run build`。在 Chrome 前往 `chrome://extensions`，啟用「開發人員模式」，點擊「載入未封裝項目」，並選取建置產生的 `.output/chrome-mv3` 資料夾。
 
 ## 模型設定：配置您的 AI
 
