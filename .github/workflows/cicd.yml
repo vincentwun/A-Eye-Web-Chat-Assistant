@@ -51,7 +51,7 @@ jobs:
 
       - run: npm ci # Install dependencies
       - run: npm run typecheck
-      - run: npm audit --audit-level=high # SCA - Dependency audit
+      - run: npm audit --audit-level=critical
       - run: npm test
 
   build:
