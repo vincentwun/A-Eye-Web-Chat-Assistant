@@ -71,6 +71,12 @@ jobs:
       - run: npm run build
       - run: npm run verify:build
 
+      - name: Smoke Test
+        shell: bash
+        run: |
+          node scripts/smoke-extension.mjs /usr/bin/google-chrome-stable
+          node scripts/smoke-extension.mjs /usr/bin/google-chrome-stable --upgrade
+
       - name: ZIP Extension
         shell: bash
         run: |

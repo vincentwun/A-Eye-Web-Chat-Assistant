@@ -27,9 +27,18 @@
 
 ---
 
+## Overview
+
 A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Google Gemini and OpenRouter).
 
-![architecture](images/architecture_v3.png)
+### Architecture
+
+[Editable architecture diagram (.drawio)](images/architecture/architecture_v6.drawio)
+
+#### Tech Stack
+
+- **Client-side:** React + TypeScript, WXT (Manifest V3), Vercel AI SDK, Zod, Gemini Nano (Chrome Prompt API)
+- **Server-side:** Ollama, LM Studio, Gemini API, OpenRouter, optional Gemini proxy (API Gateway → Cloud Functions → Vertex AI)
 
 ## Key Features
 
@@ -45,13 +54,6 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
     *   **Recommended**: Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/a-eye-web-chat-assistant/cdjignhknhdkldbjijipaaamodpfjflp).
     *   **Manual**: Download the code, go to `chrome://extensions`, enable "Developer mode", click "Load unpacked", and select the `src` folder.
 
-## Source structure
-
-- `entrypoints/` contains the WXT extension entry points.
-- `src/features/chat/` contains side panel orchestration and provider APIs.
-- `src/features/browser-agent/` contains the existing page actions and extraction code.
-- `src/features/settings/` and `src/features/voice/` contain settings and speech functionality.
-- `src/background/` contains the extension background runtime. Static resources remain under `src/icons/`, `src/main/`, `src/option/`, and `src/permission/` for packaging.
 
 ## Configuration: Setting Up Your AI
 

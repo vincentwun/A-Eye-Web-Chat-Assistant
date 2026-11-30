@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/unit/*.test.js",
+    "test:live": "node scripts/verify-live-agent.mjs",
     "typecheck": "tsc --noEmit",
     "build": "wxt build",
     "verify:build": "node scripts/validate-extension.mjs .output/chrome-mv3 && node scripts/verify-wxt-output.mjs"

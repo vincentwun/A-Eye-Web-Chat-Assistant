@@ -29,7 +29,14 @@
 
 A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano、Ollama 和 LM Studio）或功能強大的雲端 AI 服務（Google Gemini）。
 
-![architecture](images/architecture_v3.png)
+### 系統架構
+
+[可編輯架構圖（.drawio）](images/architecture/architecture_v6.drawio)
+
+#### 技術堆疊
+
+- **Client-side（客戶端）：** React + TypeScript、WXT（Manifest V3）、Vercel AI SDK、Zod、Gemini Nano（Chrome Prompt API）
+- **Server-side（伺服器端）：** Ollama、LM Studio、Gemini API、OpenRouter、選用的 Gemini 代理（API Gateway → Cloud Functions → Vertex AI）
 
 ## 主要功能
 

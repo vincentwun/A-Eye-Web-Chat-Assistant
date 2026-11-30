@@ -1,0 +1,154 @@
+<mxfile host="65bd71144e">
+    <diagram id="hDgvBuJTdVdhAS8TRIQi" name="第1頁">
+        <mxGraphModel dx="1848" dy="462" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1970" pageHeight="900" math="0" shadow="0" adaptiveColors="auto" grid="0" background="#FFFFFF">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#142A43;html=1;whiteSpace=wrap;" value="A-EYE  /  SYSTEM ARCHITECTURE" vertex="1">
+                    <mxGeometry height="40" width="1100" x="40" y="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontColor=#687F98;html=1;whiteSpace=wrap;" value="Browser extension · Runtime components and model integrations" vertex="1">
+                    <mxGeometry height="24" width="1100" x="40" y="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="user" parent="1" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#EAF2FF;strokeColor=#7AA3D7;fontColor=#173E70;fontStyle=1;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="USER" vertex="1">
+                    <mxGeometry height="80" width="140" x="40" y="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="user-feature-icon" connectable="0" parent="user" style="shape=umlActor;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="28" width="28" x="13" y="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="client" parent="1" style="rounded=1;arcSize=8;fillColor=#F5F8FC;strokeColor=#D8E2ED;container=1;pointerEvents=0;html=1;whiteSpace=wrap;" value="" vertex="1">
+                    <mxGeometry height="700" width="1000" x="220" y="105" as="geometry"/>
+                </mxCell>
+                <mxCell id="clientlabel" parent="client" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#54708E;html=1;whiteSpace=wrap;align=left;spacingLeft=55;" value="CLIENT-SIDE  ·  CHROME / EDGE BROWSER" vertex="1">
+                    <mxGeometry height="25" width="800" x="25" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="clientlabel-feature-icon" connectable="0" parent="clientlabel" style="shape=mxgraph.weblogos.chrome;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="20" width="20" y="2" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-feature-icon" connectable="0" parent="clientlabel" style="shape=image;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/font-awesome/1/Edge_brand.svg;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="20" width="20" x="25" y="2" as="geometry"/>
+                </mxCell>
+                <mxCell id="ui" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#EAF2FF;strokeColor=#7AA3D7;fontColor=#173E70;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="MV3 EXTENSION  ·  SIDE PANEL &amp; SETTINGS&#xa;React · TypeScript&#xa;Chat · images · history · shortcuts" vertex="1">
+                    <mxGeometry height="110" width="240" x="40" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="ui-feature-icon" connectable="0" parent="ui" style="shape=image;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/carbon-icons/1/Logo_React.svg;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="voice" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#FFFFFF;strokeColor=#B5C6D9;fontColor=#152D49;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="VOICE&#xa;Speech recognition&#xa;Speech synthesis" vertex="1">
+                    <mxGeometry height="90" width="240" x="40" y="265" as="geometry"/>
+                </mxCell>
+                <mxCell id="voice-feature-icon" connectable="0" parent="voice" style="shape=image;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/icon-cache1/Multimedia_Flat-2272/Microphone-1279.svg;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="storage" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#FFFFFF;strokeColor=#B5C6D9;fontColor=#152D49;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="LOCAL STORAGE&#xa;Settings · history&#xa;Capability checks" vertex="1">
+                    <mxGeometry height="90" width="240" x="40" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="storage-feature-icon" connectable="0" parent="storage" style="shape=image;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/icon-cache1/Miscellaneous-2232/database-607.svg;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="chat" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#FFFFFF;strokeColor=#B5C6D9;fontColor=#152D49;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="CHAT SERVICE&#xa;Provider adapters · text and images&#xa;Gemini Nano built-in Prompt API" vertex="1">
+                    <mxGeometry height="110" width="240" x="350" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="chat-feature-icon" connectable="0" parent="chat" style="shape=callout;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="agent" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#EAF2FF;strokeColor=#7AA3D7;fontColor=#173E70;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="BROWSER AGENT&#xa;AI SDK · Zod&#xa;Shared tool loop" vertex="1">
+                    <mxGeometry height="110" width="240" x="350" y="265" as="geometry"/>
+                </mxCell>
+                <mxCell id="agent-feature-icon" connectable="0" parent="agent" style="shape=image;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/font-awesome/1/Robot.svg;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="background" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#FFFFFF;strokeColor=#B5C6D9;fontColor=#152D49;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="BACKGROUND WORKER&#xa;Task, tab &amp; origin checks&#xa;Serialized browser operations" vertex="1">
+                    <mxGeometry height="110" width="240" x="350" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="background-feature-icon" connectable="0" parent="background" style="strokeColor=#0080F0;shape=mxgraph.ios7.icons.settings;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="page" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#F4F1FD;strokeColor=#B9A9DA;fontColor=#403160;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="AUTHORIZED WEB PAGE&#xa;Page text · snapshots&#xa;Navigation &amp; interactions" vertex="1">
+                    <mxGeometry height="110" width="265" x="675" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="page-feature-icon" connectable="0" parent="page" style="fillColor=#036897;strokeColor=#ffffff;shape=mxgraph.cisco.computers_and_peripherals.web_browser;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="footer" parent="client" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#526B84;html=1;whiteSpace=wrap;" value="Agent access requires a successful model and endpoint capability check. Image-context requests use the chat path." vertex="1">
+                    <mxGeometry height="35" width="945" x="25" y="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="client" source="ui" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="chat">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="client" source="chat" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="chatroute">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="client" source="ui" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" target="agent">
+                    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="315" y="178"/><mxPoint x="315" y="320"/></Array></mxGeometry>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="client" source="agent" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="agentroute">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="client" source="agent" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="background">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="client" source="background" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="page">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="client" source="ui" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="voice">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="chatroute" parent="1" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#F4F1FD;strokeColor=#B9A9DA;fontColor=#403160;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="CHAT MODEL ENDPOINTS&#xa;Local: Ollama · LM Studio&#xa;Cloud: Gemini · OpenRouter&#xa;Optional Gemini proxy (below)" vertex="1">
+                    <mxGeometry height="110" width="310" x="1310" y="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="chatroute-feature-icon" connectable="0" parent="chatroute" style="shape=image;aspect=fixed;imageAspect=0;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnY9Imh0dHBzOi8vdmVjdGEuaW8vbmFubyIgd2lkdGg9IjE5Ljk1MDAwMDc2MjkzOTQ1MyIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDE5Ljk1MDAwMDc2MjkzOTQ1MyAxMiI+JiN4YTsJPHN0eWxlIHR5cGU9InRleHQvY3NzIj4mI3hhOwkuc3Qwe2ZpbGw6IzQyODVmNH0mI3hhOwkuc3Qxe2ZpbGw6I2FlY2JmYX0mI3hhOwk8L3N0eWxlPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02IDZsMSAyaDZsMS0yLTEtMkg3eiIgZmlsbD0iIzQyODVmNCIvPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik03LjUxIDRIN0w2IDZoOGwtMS0yeiIgZmlsbD0iI2FlY2JmYSIvPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xNi45NyA2bDEuNS0yLjI1TDE2IDBoLTN6IiBmaWxsPSIjNDI4NWY0Ii8+JiN4YTsJPHBhdGggY2xhc3M9InN0MSIgZD0iTTE2Ljk3IDZoMEwxMyAxMmgzbDMuOTUtNi0xLjQ4LTIuMjV6IiBmaWxsPSIjYWVjYmZhIi8+JiN4YTsJPHBhdGggY2xhc3M9InN0MCIgZD0iTTIuOTggNmwtMS41IDIuMjVMMy45NSAxMmgzeiIgZmlsbD0iIzQyODVmNCIvPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0yLjk4IDZoMGwzLjk3LTZoLTNMMCA2bDEuNDggMi4yNXoiIGZpbGw9IiNhZWNiZmEiLz4mI3hhOzwvc3ZnPg==;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="agentroute" parent="1" style="rounded=1;arcSize=12;strokeWidth=1.5;fontSize=15;align=left;spacingRight=12;fillColor=#F4F1FD;strokeColor=#B9A9DA;fontColor=#403160;html=1;whiteSpace=wrap;align=left;spacingLeft=53;" value="AGENT MODEL ENDPOINTS&#xa;Local: Ollama&#xa;Cloud: Gemini direct · OpenRouter" vertex="1">
+                    <mxGeometry height="110" width="310" x="1310" y="370" as="geometry"/>
+                </mxCell>
+                <mxCell id="agentroute-feature-icon" connectable="0" parent="agentroute" style="shape=image;imageAspect=0;aspect=fixed;image=https://icons.diagrams.net/assets/material-symbols/1/Network_Intelligence.svg;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="30" width="30" x="13" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="technology" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontColor=#526B84;html=1;whiteSpace=wrap;" value="BUILD &amp; RUNTIME  WXT · React · TypeScript · Vercel AI SDK · Zod · Chrome Extension APIs" vertex="1">
+                    <mxGeometry height="38" width="1320" x="40" y="835" as="geometry"/>
+                </mxCell>
+                <mxCell id="e0" edge="1" parent="1" source="user" style="html=1;strokeColor=#60758E;strokeWidth=2;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=default;defaultLabelBackgroundColor=page;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="ui">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="external-label" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#54708E;html=1;whiteSpace=wrap;" value="SERVER-SIDE / EXTERNAL MODEL SERVICES" vertex="1">
+                    <mxGeometry height="25" width="410" x="1310" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="external-note" parent="1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#526B84;html=1;whiteSpace=wrap;" value="Local servers can run on the same device or another host. Cloud services are remote." vertex="1">
+                    <mxGeometry height="65" width="310" x="1310" y="755" as="geometry"/>
+                </mxCell>
+                <mxCell id="proxy-header" parent="1" style="text;html=1;align=left;fontStyle=1;fontSize=15;fontColor=#54708E;align=left;spacingLeft=34;" value="GEMINI PROXY  ·  GOOGLE CLOUD  ·  OPTIONAL CHAT ROUTE" vertex="1">
+                    <mxGeometry height="30" width="620" x="1310" y="505" as="geometry"/>
+                </mxCell>
+                <mxCell id="proxy-header-feature-icon" connectable="0" parent="proxy-header" style="aspect=fixed;strokeColor=none;fillColor=#2D9C5E;shape=mxgraph.gcp2.legacy_cloud;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="24" width="24" y="3" as="geometry"/>
+                </mxCell>
+                <mxCell id="gateway" parent="1" style="rounded=1;html=1;fillColor=#F4F1FD;strokeColor=#B9A9DA;fontColor=#403160;fontSize=15;spacingLeft=48;" value="API Gateway" vertex="1">
+                    <mxGeometry height="68" width="165" x="1310" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="gateway-icon" connectable="0" parent="gateway" style="shape=image;imageAspect=1;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMzY3LjgxODMyODg1NzQyMTkiIHZpZXdCb3g9IjcuMTA1NDI3MzU3NjAxMDAyZS0xNSAwIDM2Ni40MTAxODY3Njc1NzgxIDM2Ny44MTgzMjg4NTc0MjE5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBtZWV0IiB3aWR0aD0iMzY2LjQxMDE5Njc2NzU3OTEiIHZlcnNpb249IjEuMSIgaWQ9InN2Zzk4NyIgem9vbUFuZFBhbj0ibWFnbmlmeSI+JiN4YTsJPHN0eWxlIHR5cGU9InRleHQvY3NzIj4JLnN0MHtmaWxsOiM0Mjg1ZjQ7fQk8L3N0eWxlPgkmI3hhOyAgPHBhdGggY2xhc3M9InN0MCIgZD0ibSA0OC4yNTE5NiwxMTEuNTM5MDYgYyAtNy42MTg2NCwyZS00IC0xMy43OTQ3Miw2LjE3NjI4IC0xMy43OTQ5MywxMy43OTQ5MiAyLjFlLTQsNy42MTg2NCA2LjE3NjI5LDEzLjc5NDcyIDEzLjc5NDkzLDEzLjc5NDkyIGggMTQ1LjE0NjkyIHYgLTI3LjU4OTg0IHogbSAyMzguNjA4NTksNTcuNDUxMTcgaCA2NS43NTQ2OSBjIDcuNjE4NjQsLTIuMWUtNCAxMy43OTQ3MSwtNi4xNzYyOCAxMy43OTQ5MiwtMTMuNzk0OTIgLTIuMWUtNCwtNy42MTg2NCAtNi4xNzYyOCwtMTMuNzk0NzEgLTEzLjc5NDkyLC0xMy43OTQ5MiBIIDI4NC44NTA2IFogTSAxMy43OTQ5MiwxNzAuOTc0NjEgQyA2LjE3NjI4MDEsMTcwLjk3NDgyIDIuMTAwOTE5ZS00LDE3Ny4xNTA4OSA5LjE4OTkyMWUtOCwxODQuNzY5NTMgLTguNjk5MDgxZS00LDE5Mi4zODg5MyA2LjE3NTUyMDEsMTk4LjU2NjE5IDEzLjc5NDkyLDE5OC41NjY0IEggMTkzLjM5ODg4IFYgMTcwLjk3NDYxIFogTSAyODQuMzA3OCwyMjcuNTY2NCBoIDY4LjMwNzQ0IGMgNy42MTg2NCwtMi4xZS00IDEzLjc5NDcxLC02LjE3NjI4IDEzLjc5NDkyLC0xMy43OTQ5MiAtMi4xZS00LC03LjYxODY0IC02LjE3NjI4LC0xMy43OTQ3MSAtMTMuNzk0OTIsLTEzLjc5NDkyIGggLTY1LjkyMTc4IHogbSAtMjM2LjA1NTg0LDEuNjk3MjcgYyAtNy42MTg2NCwyZS00IC0xMy43OTQ3Miw2LjE3NjI4IC0xMy43OTQ5MywxMy43OTQ5MiAyLjFlLTQsNy42MTg2NCA2LjE3NjI5LDEzLjc5NDcyIDEzLjc5NDkzLDEzLjc5NDkyIEggMTkzLjM5ODg4IFYgMjI5LjI2MzY3IFogTSAxODkuNTIxNDksMCBjIC0yNC41NzQxMSwwIC00OS4xNjczNywyMC4wNTUwNyAtNTkuNDM3NSw3NS4zNzMwNCBoIDMwLjU4MDA3IGMgNC42MTYzMywtMjQuMTYyMDYgMTUuMzQ4OTYsLTQ3LjUyMTQ4IDI3Ljg1MzUyLC00Ny41MjE0OCAxMi4xNTg4LDAgMzkuNDU4OTgsNTcuNDUwNDQgMzkuNDU4OTgsMTYwLjQxNDA2IDAsNjkuOTE1MTMgLTE5LjU3ODA5LDE1Mi4xMTUyNCAtNDEuMTcxODcsMTUyLjExNTIzIC0xNS4yNjg4MSwyZS01IC0yMS4yMTY2OCwtMjguMzMzNTYgLTI1LjQ0MzM2LC00Ni43MTg3NCBsIC0zMC40MTQwNiwtMC4wNjg0IGMgNC4yMjA3NCwyMC41NDA4NyAxNi45MDc2OCw3NC4yMjQ2IDU3LjcxMjg5LDc0LjIyNDYgNTMuNDM2NzIsMCA2OC45MTIxMSwtMTExLjk5MzA1IDY4LjkxMjExLC0xODAuNDYyODkgQyAyNTcuNTcyMjcsOTMuODAwNzYgMjM2LjU4MzQsMCAxODkuNTIxNDksMCBaIi8+JiN4YTs8L3N2Zz4=;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="32" width="32" x="13" y="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="functions" parent="1" style="rounded=1;html=1;fillColor=#F4F1FD;strokeColor=#B9A9DA;fontColor=#403160;fontSize=15;spacingLeft=48;" value="Cloud Functions" vertex="1">
+                    <mxGeometry height="68" width="165" x="1515" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="functions-icon" connectable="0" parent="functions" style="shape=image;imageAspect=1;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnY9Imh0dHBzOi8vdmVjdGEuaW8vbmFubyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjE5Ljk4OTk5OTc3MTExODE2NCIgdmlld0JveD0iMCAwIDIwIDE5Ljk4OTk5OTc3MTExODE2NCI+JiN4YTsJPHN0eWxlIHR5cGU9InRleHQvY3NzIj4mI3hhOwkuc3Qwe2ZpbGw6IzQyODVmNDt9JiN4YTsJLnN0MXtmaWxsOiM2NjlkZjY7fSYjeGE7CS5zdDJ7ZmlsbDojYWVjYmZhO30mI3hhOwk8L3N0eWxlPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik0zIDMuOTlMMCA2LjQydjcuMTNsMyAyLjQ0eiIvPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0zIDMuOTlsLTMgNCAzLTJ6bS0zIDhsMyA0di0yeiIvPiYjeGE7CTxwYXRoIGNsYXNzPSJzdDIiIGQ9Ik0wIDE1Ljk5bDQgNCAyLTItNi02em0uMDEtOEw1Ljk5IDJsLTItMkwwIDMuOTl6Ii8+JiN4YTsJPHBhdGggY2xhc3M9InN0MSIgZD0iTTE3IDE2bDMtMi40MlY2LjQ0TDE3IDR6Ii8+JiN4YTsJPHBhdGggY2xhc3M9InN0MCIgZD0iTTE3IDE2bDMtNC0zIDJ6bTMtOGwtMy00djJ6Ii8+JiN4YTsJPGcgY2xhc3M9InN0MiI+JiN4YTsJCTxwYXRoIGQ9Ik0yMCA0bC00LTQtMiAyIDYgNnptLS4wMSA4bC01Ljk4IDUuOTkgMiAyTDIwIDE2eiIvPiYjeGE7CQk8Y2lyY2xlIGN4PSI2IiBjeT0iOS45OSIgcj0iMSIvPiYjeGE7CQk8Y2lyY2xlIGN4PSIxMCIgY3k9IjkuOTkiIHI9IjEiLz4mI3hhOwkJPGNpcmNsZSBjeD0iMTMuOTkiIGN5PSI5Ljk5IiByPSIxIi8+JiN4YTsJPC9nPiYjeGE7PC9zdmc+;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="32" width="32" x="13" y="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="vertex" parent="1" style="rounded=1;html=1;fillColor=#F4F1FD;strokeColor=#B9A9DA;fontColor=#403160;fontSize=15;spacingLeft=48;" value="Vertex AI" vertex="1">
+                    <mxGeometry height="68" width="165" x="1720" y="560" as="geometry"/>
+                </mxCell>
+                <mxCell id="vertex-icon" connectable="0" parent="vertex" style="shape=mxgraph.gcp3.vertexai;fillColor=#4285F4;html=1;movable=0;resizable=0;" vertex="1">
+                    <mxGeometry height="32" width="32" x="13" y="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="gateway-functions" edge="1" parent="1" source="gateway" style="html=1;endArrow=block;endFill=1;strokeColor=#60758E;strokeWidth=2;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="functions">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="functions-vertex" edge="1" parent="1" source="functions" style="html=1;endArrow=block;endFill=1;strokeColor=#60758E;strokeWidth=2;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="vertex">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
