@@ -50,6 +50,13 @@ export const serviceConfigurations = {
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
         },
+        openrouter: {
+            serviceName: 'OpenRouter',
+            requiredFields: ['openRouterApiKey', 'openRouterModelName'],
+            labels: { openRouterApiKey: 'OpenRouter API Key', openRouterModelName: 'OpenRouter Model ID' },
+            messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
+            speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
+        },
     }
 };
 
@@ -65,6 +72,8 @@ export const defaultApiSettings = {
     cloudApiMethod: 'direct',
     cloudModelName: 'gemini-2.5-flash',
     cloudApiKey: '',
+    openRouterApiKey: '',
+    openRouterModelName: '',
 
     cloudProxyUrl: '',
     gcpApiKey: '',

@@ -15,6 +15,11 @@ test('tool calling is enabled only for the verified exact provider and model', a
   assert.equal(isAgentCapabilityVerified({ ...config, localMultimodalModel: 'gemma3:4b' }, { [key]: true }), false);
   assert.equal(isAgentCapabilityVerified({ ...config, ollamaApiUrl: 'http://127.0.0.1:2222' }, { [key]: true }), false);
   assert.equal(isAgentCapabilityVerified({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'proxy', cloudModelName: 'example' }, { [key]: true }), false);
+  const openRouter = { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: 'qwen/qwen3.5-9b' };
+  const openRouterKey = agentCapabilityKey(openRouter);
+  assert.match(openRouterKey, /openrouter/);
+  assert.equal(isAgentCapabilityVerified(openRouter, { [openRouterKey]: true }), true);
+  assert.equal(isAgentCapabilityVerified({ ...openRouter, openRouterModelName: 'google/gemma-4-26b-a4b-it' }, { [openRouterKey]: true }), false);
 });
 
 test('capability verification records success only after two sequential tool round trips', async () => {

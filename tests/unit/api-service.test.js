@@ -52,6 +52,26 @@ test('rejects an unsupported cloud provider without sending a request', async ()
   assert.equal(sent, false);
 });
 
+test('routes OpenRouter chat and images through its configured model and key', async () => {
+  let request;
+  globalThis.fetch = async (url, options) => {
+    request = { url: String(url), headers: options.headers, body: JSON.parse(options.body) };
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'OpenRouter answer' } }] }) };
+  };
+  const answer = await new ApiService().sendRequest(
+    { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterApiKey: 'test-key', openRouterModelName: 'qwen/qwen3.5-9b' },
+    [], { prompt: 'Describe this' }, 'data:image/png;base64,YWJj', 'system',
+  );
+  assert.equal(answer, 'OpenRouter answer');
+  assert.equal(request.url, 'https://openrouter.ai/api/v1/chat/completions');
+  assert.equal(request.headers.Authorization, 'Bearer test-key');
+  assert.equal(request.body.model, 'qwen/qwen3.5-9b');
+  assert.deepEqual(request.body.messages, [
+    { role: 'system', content: 'system' },
+    { role: 'user', content: [{ type: 'text', text: 'Describe this' }, { type: 'image_url', image_url: { url: 'data:image/png;base64,YWJj' } }] },
+  ]);
+});
+
 test('rejects a retired local provider without sending a request', async () => {
   let sent = false;
   globalThis.fetch = async () => { sent = true; throw new Error('Unexpected request'); };

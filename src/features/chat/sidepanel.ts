@@ -322,7 +322,7 @@ export class AIScreenReader {
         const template = (prompts.system_prompt as Record<string, string>)[promptKey] || '';
         const processed = this._getProcessedSystemPrompt(template);
         const behaviorInstructions = /Auxiliary Tools/i.test(processed) ? processed.split(/(?:WORKFLOW|TOOLS):/i)[0] : processed;
-        const identity = JSON.stringify([agentCapabilityKey(config), config.cloudApiKey, responseLanguage, behaviorInstructions]);
+        const identity = JSON.stringify([agentCapabilityKey(config), config.cloudApiKey, config.openRouterApiKey, responseLanguage, behaviorInstructions]);
         if (this.agentSession && identity === this.agentSessionIdentity) return this.agentSession;
         this.agentSession?.clear();
         this.agentSessionIdentity = identity;

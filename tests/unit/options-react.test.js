@@ -9,7 +9,7 @@ test('React options loads and saves existing settings, including custom models',
   const originals = new Map();
   const expose = (name, value) => { originals.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); };
   const stored = {
-    apiSettings: { activeApiMode: 'local', localApiMode: 'vllm', localApiUrl: 'http://localhost:8000', vllmModelName: 'saved-model', localMultimodalModel: 'custom-model', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'secret', cloudModelName: 'existing-model-id', uiScale: 120 },
+    apiSettings: { activeApiMode: 'local', localApiMode: 'vllm', localApiUrl: 'http://localhost:8000', vllmModelName: 'saved-model', localMultimodalModel: 'custom-model', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'secret', cloudModelName: 'existing-model-id', openRouterApiKey: 'openrouter-secret', openRouterModelName: 'qwen/qwen3.5-9b', uiScale: 120 },
     userPrompts: { responseLanguage: 'en-US', custom: 'keep' },
     'aeye-voice-settings': { sttLanguage: 'en-US', ttsVoiceName: 'English', ttsLanguage: 'en-US' },
   };
@@ -34,6 +34,21 @@ test('React options loads and saves existing settings, including custom models',
     }
     const root = document.getElementById('options-root');
     assert.equal(document.getElementById('cloud-api-key-input').value, 'secret');
+    assert.ok(document.getElementById('cloud-select-openrouter'));
+    const openRouterKey = document.getElementById('openrouter-api-key-input');
+    const openRouterModel = document.getElementById('openrouter-model-name-input');
+    assert.equal(openRouterKey.value, 'openrouter-secret');
+    assert.equal(openRouterModel.value, 'qwen/qwen3.5-9b');
+    assert.match(document.getElementById('openrouter-api-key-container').className, /hidden/);
+    const openRouterChoice = document.getElementById('cloud-select-openrouter');
+    openRouterChoice.checked = true;
+    openRouterChoice.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.doesNotMatch(document.getElementById('openrouter-api-key-container').className, /hidden/);
+    assert.doesNotMatch(document.getElementById('openrouter-model-container').className, /hidden/);
+    assert.equal(stored.apiSettings.cloudProvider, 'openrouter');
+    assert.equal(stored.apiSettings.openRouterApiKey, 'openrouter-secret');
+    assert.equal(stored.apiSettings.openRouterModelName, 'qwen/qwen3.5-9b');
     const geminiModel = document.getElementById('cloud-model-name-input');
     assert.equal(geminiModel.value, 'existing-model-id');
     assert.deepEqual([...geminiModel.options].map(option => option.value), ['existing-model-id', 'gemini-2.5-flash', 'gemma-4-26b-a4b-it', 'gemma-4-31b-it']);

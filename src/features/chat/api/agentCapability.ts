@@ -3,6 +3,7 @@ import { generateText, stepCountIs, tool } from 'ai';
 import type { LanguageModel } from 'ai';
 import { z } from 'zod';
 import { ollamaEndpoint } from '../../settings/ollamaEndpoint.ts';
+import { openRouterBaseURL } from './openrouterApi.ts';
 
 type AgentConfig = Partial<typeof defaultApiSettings>;
 export const agentCapabilitiesStorageKey = 'agentToolCallingCapabilities';
@@ -14,6 +15,9 @@ export function agentCapabilityKey(config: AgentConfig): string | null {
   }
   if (config.activeApiMode === 'cloud' && (!config.cloudProvider || config.cloudProvider === 'gemini') && (!config.cloudApiMethod || config.cloudApiMethod === 'direct') && config.cloudModelName?.trim()) {
     return JSON.stringify(['gemini', 'direct', config.cloudModelName.trim()]);
+  }
+  if (config.activeApiMode === 'cloud' && config.cloudProvider === 'openrouter' && config.openRouterModelName?.trim()) {
+    return JSON.stringify(['openrouter', openRouterBaseURL, config.openRouterModelName.trim()]);
   }
   return null;
 }

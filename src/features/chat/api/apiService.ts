@@ -2,6 +2,7 @@ import { sendOllamaRequest } from './ollamaApi.ts';
 import { sendLmstudioRequest } from './lmstudioApi.ts';
 import { sendGeminiNanoRequest } from './geminiNanoApi.ts';
 import { sendGeminiRequest } from './geminiApi.ts';
+import { sendOpenRouterRequest } from './openrouterApi.ts';
 import type { defaultApiSettings } from '../../settings/apiRoute.ts';
 
 type ApiConfig = Partial<typeof defaultApiSettings>;
@@ -121,6 +122,8 @@ export class ApiService {
             } else if (apiConfig.activeApiMode === 'cloud') {
                 if (apiConfig.cloudProvider === 'gemini' || !apiConfig.cloudProvider) {
                     responseContent = await sendGeminiRequest(apiConfig, standardMessages, mimeType);
+                } else if (apiConfig.cloudProvider === 'openrouter') {
+                    responseContent = await sendOpenRouterRequest(apiConfig, standardMessages, mimeType);
                 } else {
                     throw new Error(`Unsupported cloud provider: ${apiConfig.cloudProvider}`);
                 }

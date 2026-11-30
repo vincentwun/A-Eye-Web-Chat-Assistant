@@ -81,10 +81,11 @@ export function CloudSettings() {
                 value: "gateway",
                 label: "Vertex AI",
               },
+              { id: "cloud-select-openrouter", value: "openrouter", label: "OpenRouter" },
             ]}
           />
         </div>
-        {!["gemini", "gateway"].includes(data.cloud) && (
+        {!["gemini", "gateway", "openrouter"].includes(data.cloud) && (
           <p>
             Previously selected cloud service is no longer supported. Select a
             service to continue.
@@ -131,6 +132,34 @@ export function CloudSettings() {
               data-storage-type="settings"
               defaultValue={fieldValue(data, "settings", "cloudApiKey")}
               placeholder="Enter your API Key"
+            />
+          </div>
+          <div
+            id="openrouter-api-key-container"
+            className={`form-group${visible.openRouter ? "" : " hidden"}`}
+          >
+            <label htmlFor="openrouter-api-key-input">OpenRouter API Key</label>
+            <input
+              type="password"
+              id="openrouter-api-key-input"
+              data-storage-key="openRouterApiKey"
+              data-storage-type="settings"
+              defaultValue={fieldValue(data, "settings", "openRouterApiKey")}
+              placeholder="Enter your OpenRouter API Key"
+            />
+          </div>
+          <div
+            id="openrouter-model-container"
+            className={`form-group${visible.openRouter ? "" : " hidden"}`}
+          >
+            <label htmlFor="openrouter-model-name-input">OpenRouter Model ID</label>
+            <input
+              type="text"
+              id="openrouter-model-name-input"
+              data-storage-key="openRouterModelName"
+              data-storage-type="settings"
+              defaultValue={fieldValue(data, "settings", "openRouterModelName")}
+              placeholder="provider/model-name"
             />
           </div>
           <div

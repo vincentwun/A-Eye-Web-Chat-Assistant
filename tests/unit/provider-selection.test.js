@@ -18,4 +18,6 @@ test('supported cloud service choices preserve the existing storage mapping', ()
   assert.deepEqual(cloudSettingsFromSelection(null), { cloudProvider: 'gemini', cloudApiMethod: 'direct' });
   assert.equal(cloudSelectionFromSettings('unknown', 'proxy'), 'unknown');
   assert.deepEqual(cloudSettingsFromSelection('unknown'), { cloudProvider: 'unknown' });
+  assert.deepEqual(cloudSettingsFromSelection('openrouter'), { cloudProvider: 'openrouter' });
+  assert.equal(cloudSelectionFromSettings('openrouter', 'direct'), 'openrouter');
 });
