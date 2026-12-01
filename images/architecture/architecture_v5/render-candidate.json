@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "A-Eye Web Chat Assistant Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-a-eye-20261202-061217/a-eye.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "Text, voice and actions",
+      "pos": [
+        35,
+        290
+      ],
+      "size": [
+        130,
+        68
+      ]
+    },
+    {
+      "id": "panel",
+      "type": "frontend",
+      "label": "Side Panel",
+      "sublabel": "React chat and voice",
+      "pos": [
+        220,
+        290
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "settings",
+      "type": "database",
+      "label": "Browser Storage",
+      "sublabel": "Settings and API keys",
+      "pos": [
+        220,
+        90
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser Tools",
+      "sublabel": "Page, screenshots and actions",
+      "pos": [
+        220,
+        490
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "router",
+      "type": "backend",
+      "label": "AI Request Layer",
+      "sublabel": "Chat and agent routing",
+      "pos": [
+        450,
+        290
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "nano",
+      "type": "backend",
+      "label": "Gemini Nano",
+      "sublabel": "Chrome on-device AI",
+      "pos": [
+        450,
+        490
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "local",
+      "type": "backend",
+      "label": "Local Model Servers",
+      "sublabel": "Ollama or LM Studio",
+      "pos": [
+        760,
+        90
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "cloud",
+      "type": "cloud",
+      "label": "Cloud AI APIs",
+      "sublabel": "Gemini or OpenRouter",
+      "pos": [
+        760,
+        250
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "cloud",
+      "label": "API Gateway",
+      "sublabel": "Optional GCP proxy",
+      "pos": [
+        760,
+        410
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "function",
+      "type": "cloud",
+      "label": "Cloud Function",
+      "sublabel": "Gemini proxy",
+      "pos": [
+        1010,
+        410
+      ],
+      "size": [
+        170,
+        68
+      ]
+    },
+    {
+      "id": "vertex",
+      "type": "cloud",
+      "label": "Vertex AI",
+      "sublabel": "Gemini model",
+      "pos": [
+        1260,
+        410
+      ],
+      "size": [
+        170,
+        68
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "user",
+      "to": "panel",
+      "label": "Chat / voice",
+      "variant": "emphasis"
+    },
+    {
+      "from": "panel",
+      "to": "settings",
+      "label": "Read settings"
+    },
+    {
+      "from": "panel",
+      "to": "browser",
+      "label": "Inspect / act"
+    },
+    {
+      "from": "panel",
+      "to": "router",
+      "label": "Send request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "router",
+      "to": "nano",
+      "label": "On-device"
+    },
+    {
+      "from": "router",
+      "to": "local",
+      "label": "Local mode"
+    },
+    {
+      "from": "router",
+      "to": "cloud",
+      "label": "Cloud direct"
+    },
+    {
+      "from": "router",
+      "to": "gateway",
+      "label": "Cloud proxy"
+    },
+    {
+      "from": "gateway",
+      "to": "function",
+      "label": "HTTPS"
+    },
+    {
+      "from": "function",
+      "to": "vertex",
+      "label": "Generate"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Client-side",
+      "items": [
+        "Chrome extension: chat, voice, page analysis and browser actions.",
+        "Gemini Nano runs in Chrome; Ollama and LM Studio are local servers."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Provider selection",
+      "items": [
+        "Chat uses the selected provider; the GCP gateway is optional.",
+        "Browser-agent model support is limited to direct Gemini, OpenRouter and Ollama."
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Client-side: Chrome extension",
+      "wraps": [
+        "panel",
+        "settings",
+        "browser",
+        "router",
+        "nano"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Server-side: AI services",
+      "wraps": [
+        "local",
+        "cloud",
+        "gateway",
+        "function",
+        "vertex"
+      ]
+    }
+  ]
+}

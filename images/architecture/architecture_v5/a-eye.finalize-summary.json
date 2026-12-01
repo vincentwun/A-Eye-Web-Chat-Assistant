@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/candidate.json",
+    "sha256": "1add1300d77b7862e8507a6f81ba37fad018b45bb5ea6ac58f2115b14ea9d4aa",
+    "bytes": 6611
+  },
+  "artifact": {
+    "path": "/home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/a-eye.html"
+  },
+  "gates": {
+    "validate": "not-run",
+    "deliver": "fail",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "deliver",
+  "diagnostics": [
+    {
+      "code": "finalize/stage-failure",
+      "severity": "error",
+      "message": "The deliver stage did not complete successfully.",
+      "subject": {
+        "stage": "deliver"
+      },
+      "evidence": {
+        "exitCode": 1,
+        "reason": "Command failed: /usr/bin/node /home/king/projects/archify/archify/bin/archify.mjs deliver architecture /home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/candidate.json /home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/a-eye.html --quality showcase --repo-root /home/king/projects/A-Eye-Web-Chat-Assistant --json\n"
+      },
+      "supportedFixes": [
+        "use the compact finalize summary to repair the named subject in place, then rerun finalize once"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/a-eye.finalize.json",
+    "summaryReceipt": "/home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/a-eye.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 299,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}
