@@ -8,7 +8,7 @@ export async function sendOllamaRequest(
 ) {
   if (!apiConfig.localMultimodalModel) throw new Error('Ollama model name is not set.');
 
-  const client = new Ollama({ host: ollamaEndpoint(apiConfig.ollamaApiUrl) });
+  const client = new Ollama({ host: ollamaEndpoint() });
   const data: { message?: { content?: unknown }; error?: string; response?: string } = await client.chat({
     model: apiConfig.localMultimodalModel,
     messages: standardMessages.map(msg => ({

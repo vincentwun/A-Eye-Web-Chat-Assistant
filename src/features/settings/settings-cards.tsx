@@ -9,7 +9,7 @@ import { fieldValue, useOptions } from "./optionsContext";
 import { ollamaModels, lmstudioModels } from "./modelChoices";
 
 type ServiceOption = { id: string; value: string; label: string };
-const geminiModels = ["gemini-2.5-flash", "gemma-4-26b-a4b-it", "gemma-4-31b-it"];
+const geminiModels = ["gemini-2.5-flash"];
 
 function ModelOptions({ groups }: { groups: Record<string, string[]> }) {
   return (
@@ -81,7 +81,11 @@ export function CloudSettings() {
                 value: "gateway",
                 label: "Vertex AI",
               },
-              { id: "cloud-select-openrouter", value: "openrouter", label: "OpenRouter" },
+              {
+                id: "cloud-select-openrouter",
+                value: "openrouter",
+                label: "OpenRouter",
+              },
             ]}
           />
         </div>
@@ -152,7 +156,9 @@ export function CloudSettings() {
             id="openrouter-model-container"
             className={`form-group${visible.openRouter ? "" : " hidden"}`}
           >
-            <label htmlFor="openrouter-model-name-input">OpenRouter Model ID</label>
+            <label htmlFor="openrouter-model-name-input">
+              OpenRouter Model ID
+            </label>
             <input
               type="text"
               id="openrouter-model-name-input"
@@ -219,25 +225,18 @@ export function LocalSettings() {
             ]}
           />
         </div>
-        {!['ollama', 'lmstudio', 'gemini-nano'].includes(data.local) && (
-          <p>Previously selected local service is no longer supported. Select a service to continue.</p>
+        {!["ollama", "lmstudio", "gemini-nano"].includes(data.local) && (
+          <p>
+            Previously selected local service is no longer supported. Select a
+            service to continue.
+          </p>
         )}
         <div
           id="ollama-model-container"
           className={visible.ollama ? "" : "hidden"}
         >
           <div className="form-group">
-            <label htmlFor="ollama-url-input">Ollama Server URL</label>
-            <input
-              type="text"
-              id="ollama-url-input"
-              data-storage-key="ollamaApiUrl"
-              data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "ollamaApiUrl")}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="ollama-model-name-select">Ollama Model Name</label>
+            <label htmlFor="ollama-model-name-select">Model Name</label>
             <select
               id="ollama-model-name-select"
               data-storage-key="localMultimodalModel"
@@ -276,7 +275,7 @@ export function LocalSettings() {
         >
           <div className="form-group">
             <label htmlFor="lmstudio-model-name-select">
-              LM Studio Model Name
+              Model Name
             </label>
             <select
               id="lmstudio-model-name-select"

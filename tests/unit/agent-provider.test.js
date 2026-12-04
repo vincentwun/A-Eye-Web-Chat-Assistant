@@ -48,7 +48,7 @@ test('Ollama agent sends requests to its existing local endpoint without duplica
   assert.equal(destination, 'http://localhost:11434/v1/chat/completions');
 });
 
-test('Ollama agent uses the configured server and does not append v1 twice', async () => {
+test('Ollama agent ignores a previously configured server', async () => {
   const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
   let destination;
   const fetch = async url => {
@@ -57,7 +57,7 @@ test('Ollama agent uses the configured server and does not append v1 twice', asy
   };
   const model = createAgentModel({ activeApiMode: 'local', localApiMode: 'ollama', localMultimodalModel: 'qwen', ollamaApiUrl: 'http://127.0.0.1:2222/v1/' }, fetch);
   await generateText({ model, prompt: 'hello' });
-  assert.equal(destination, 'http://127.0.0.1:2222/v1/chat/completions');
+  assert.equal(destination, 'http://localhost:11434/v1/chat/completions');
 });
 
 test('Ollama-compatible transport preserves tool calls and results through the agent', async () => {

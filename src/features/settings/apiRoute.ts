@@ -6,7 +6,7 @@ export const serviceConfigurations = {
             serviceName: 'Ollama',
             requiredFields: ['localMultimodalModel'],
             labels: {
-                localMultimodalModel: 'Ollama Model Name',
+                localMultimodalModel: 'Model Name',
             },
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: 'Local API settings missing.'
@@ -15,7 +15,7 @@ export const serviceConfigurations = {
             serviceName: 'LM Studio',
             requiredFields: ['lmstudioModelName'],
             labels: {
-                lmstudioModelName: 'LM Studio Model Name',
+                lmstudioModelName: 'Model Name',
             },
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: 'Local API settings missing.'
@@ -65,8 +65,8 @@ export const defaultApiSettings = {
 
     localApiMode: 'ollama',
     ollamaApiUrl: 'http://localhost:11434',
-    localMultimodalModel: 'gemma3:4b',
-    lmstudioModelName: 'google/gemma-3-4b',
+    localMultimodalModel: 'gemma4:e2b',
+    lmstudioModelName: 'google/gemma-4-e2b-qat',
 
     cloudProvider: 'gemini',
     cloudApiMethod: 'direct',

@@ -10,8 +10,7 @@ export const agentCapabilitiesStorageKey = 'agentToolCallingCapabilities';
 
 export function agentCapabilityKey(config: AgentConfig): string | null {
   if (config.activeApiMode === 'local' && config.localApiMode === 'ollama' && config.localMultimodalModel?.trim()) {
-    try { return JSON.stringify(['ollama', `${ollamaEndpoint(config.ollamaApiUrl)}/v1`, config.localMultimodalModel.trim()]); }
-    catch { return null; }
+    return JSON.stringify(['ollama', `${ollamaEndpoint()}/v1`, config.localMultimodalModel.trim()]);
   }
   if (config.activeApiMode === 'cloud' && (!config.cloudProvider || config.cloudProvider === 'gemini') && (!config.cloudApiMethod || config.cloudApiMethod === 'direct') && config.cloudModelName?.trim()) {
     return JSON.stringify(['gemini', 'direct', config.cloudModelName.trim()]);

@@ -20,7 +20,7 @@ export function createAgentModel(config: AgentConfig, fetch?: typeof globalThis.
   }
   if (config.activeApiMode === 'local' && config.localApiMode === 'ollama') {
     if (!config.localMultimodalModel) throw new Error('Ollama model name is required.');
-    return createOpenAICompatible({ name: 'ollama', baseURL: `${ollamaEndpoint(config.ollamaApiUrl)}/v1`, fetch })(config.localMultimodalModel);
+    return createOpenAICompatible({ name: 'ollama', baseURL: `${ollamaEndpoint()}/v1`, fetch })(config.localMultimodalModel);
   }
   throw new Error('Unsupported agent provider.');
 }
