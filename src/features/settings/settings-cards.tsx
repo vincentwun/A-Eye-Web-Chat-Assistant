@@ -6,7 +6,7 @@ import {
 import { languageOptions } from "./languageOptions";
 import { cloudVisibility, localVisibility } from "./serviceVisibility";
 import { fieldValue, useOptions } from "./optionsContext";
-import { ollamaModels, lmstudioModels } from "./modelChoices";
+import { ollamaModels, lmstudioModels, openRouterModels } from "./modelChoices";
 
 type ServiceOption = { id: string; value: string; label: string };
 const geminiModels = ["gemini-2.5-flash"];
@@ -75,7 +75,6 @@ export function CloudSettings() {
             value={data.cloud}
             onChange={data.setCloud}
             options={[
-              { id: "cloud-select-gemini", value: "gemini", label: "Gemini" },
               {
                 id: "cloud-select-gateway",
                 value: "gateway",
@@ -89,7 +88,7 @@ export function CloudSettings() {
             ]}
           />
         </div>
-        {!["gemini", "gateway", "openrouter"].includes(data.cloud) && (
+        {!["gateway", "openrouter"].includes(data.cloud) && (
           <p>
             Previously selected cloud service is no longer supported. Select a
             service to continue.
@@ -125,20 +124,6 @@ export function CloudSettings() {
             />
           </div>
           <div
-            id="gemini-api-key-container"
-            className={`form-group${visible.geminiKey ? "" : " hidden"}`}
-          >
-            <label htmlFor="cloud-api-key-input">Gemini API Key</label>
-            <input
-              type="password"
-              id="cloud-api-key-input"
-              data-storage-key="cloudApiKey"
-              data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "cloudApiKey")}
-              placeholder="Enter your API Key"
-            />
-          </div>
-          <div
             id="openrouter-api-key-container"
             className={`form-group${visible.openRouter ? "" : " hidden"}`}
           >
@@ -156,17 +141,27 @@ export function CloudSettings() {
             id="openrouter-model-container"
             className={`form-group${visible.openRouter ? "" : " hidden"}`}
           >
-            <label htmlFor="openrouter-model-name-input">
+            <label htmlFor="openrouter-model-name-select">
               OpenRouter Model ID
             </label>
-            <input
-              type="text"
-              id="openrouter-model-name-input"
+            <select
+              id="openrouter-model-name-select"
               data-storage-key="openRouterModelName"
               data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "openRouterModelName")}
-              placeholder="provider/model-name"
-            />
+              defaultValue={data.openRouterCustom ? "custom" : fieldValue(data, "settings", "openRouterModelName")}
+              onChange={(event) => data.setOpenRouterCustom(event.currentTarget.value === "custom")}
+            >
+              <ModelOptions groups={openRouterModels} />
+            </select>
+            <div id="custom-openrouter-model-container" className={data.openRouterCustom ? "" : "hidden"}>
+              <input
+                type="text"
+                id="custom-openrouter-model-input"
+                aria-label="Custom OpenRouter Model ID"
+                defaultValue={data.openRouterCustom ? fieldValue(data, "settings", "openRouterModelName") : ""}
+                placeholder="provider/model-name"
+              />
+            </div>
           </div>
           <div
             id="gemini-model-container"

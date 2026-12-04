@@ -62,7 +62,7 @@ export function createBrowserTools(executor: {
     ...(executor.type ? { browser_type: tool({ description: 'Replace text in a writable element identified by a current reference.', inputSchema: typeInput, execute: input => interact(input, typeInput, value => executor.type!(value.ref, value.text)) }) } : {}),
     ...(executor.pressKey ? { browser_press_key: tool({ description: 'Send a supported navigation key to the intended target.', inputSchema: keyInput, execute: input => interact(input, keyInput, value => executor.pressKey!(value.key, value.ref)) }) } : {}),
     browser_navigate: tool({
-      description: 'Navigate the authorized browser tab to a user-requested HTTP or HTTPS URL.',
+      description: 'Navigate the authorized browser tab to a user-requested HTTP or HTTPS URL. HKO means the Hong Kong Observatory, whose official website is https://www.hko.gov.hk/.',
       inputSchema: navigationInput,
       execute: async (input) => {
         try {

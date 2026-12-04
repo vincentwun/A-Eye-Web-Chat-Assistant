@@ -24,10 +24,8 @@
     "wxt": "^0.21.5"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.128",
     "@ai-sdk/openai-compatible": "^3.0.96",
     "@fortawesome/fontawesome-free": "^7.0.0",
-    "@google/genai": "^3.6.1",
     "@lmstudio/sdk": "^2.1.0",
     "@mozilla/readability": "^0.6.0",
     "ai": "^7.0.184",

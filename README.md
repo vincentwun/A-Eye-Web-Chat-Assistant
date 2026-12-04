@@ -29,7 +29,7 @@
 
 ## Overview
 
-A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Google Gemini and OpenRouter).
+A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Vertex AI and OpenRouter).
 
 ### Architecture
 
@@ -38,7 +38,7 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
 #### Tech Stack
 
 - **Client-side:** React + TypeScript, WXT (Manifest V3), Vercel AI SDK, Zod, Gemini Nano (Chrome Prompt API)
-- **Server-side:** Ollama, LM Studio, Gemini API, OpenRouter, optional Gemini proxy (API Gateway → Cloud Functions → Vertex AI)
+- **Server-side:** Ollama, LM Studio, OpenRouter, optional Gemini proxy (API Gateway → Cloud Functions → Vertex AI)
 
 ## Key Features
 
@@ -139,18 +139,11 @@ Ideal for maximum power and performance.
 
 ---
 
-#### Google AI Studio API Key
-1.  Visit [Google AI Studio](https://aistudio.google.com/).
-2.  Click `Get API Key` > `Create API Key`.
-3.  Copy the key.
-4.  In the extension's **Settings**, paste it into the "Gemini API Key" field.
-
----
 #### OpenRouter API Key
 1. Visit [OpenRouter Keys](https://openrouter.ai/keys) and create an API key.
 2. In the extension's **Settings**, select **OpenRouter** under Cloud Service.
 3. Paste the key into **OpenRouter API Key** and enter a model ID in **OpenRouter Model ID** (for example, `qwen/qwen3.5-9b`).
-4. Use **Test Tool Calling** to verify browser-action support for the selected model before enabling browser tasks.
+4. Optionally use **Test Tool Calling** to check whether the selected model supports sequential tool calls. Browser tasks do not require this test.
 
 ---
 #### Cloud Platform: Google Cloud Platform (Vertex AI)

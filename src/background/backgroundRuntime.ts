@@ -15,6 +15,13 @@ async function initializeDefaultSettings() {
       settingsToSave[settingsStorageKey] = { ...defaultApiSettings };
       console.log('Initializing default API settings.');
     }
+    const previous = currentSettings[settingsStorageKey];
+    if (previous && typeof previous === 'object' && ('cloudApiKey' in previous || ('cloudProvider' in previous && previous.cloudProvider === 'gemini' && (!('cloudApiMethod' in previous) || previous.cloudApiMethod !== 'proxy')))) {
+      const settings: Record<string, unknown> = { ...previous };
+      delete settings.cloudApiKey;
+      if (settings.cloudProvider === 'gemini' && settings.cloudApiMethod !== 'proxy') settings.cloudProvider = 'openrouter';
+      settingsToSave[settingsStorageKey] = settings;
+    }
     if (currentSettings[promptsStorageKey] === undefined) {
       settingsToSave[promptsStorageKey] = { ...defaultPrompts };
       console.log('Initializing default prompts.');
@@ -25,7 +32,7 @@ async function initializeDefaultSettings() {
     }
     if (Object.keys(settingsToSave).length > 0) {
       await chrome.storage.local.set(settingsToSave);
-      console.log('Default settings saved to chrome.storage.local:', settingsToSave);
+      console.log('Default settings saved to chrome.storage.local.');
     } else {
       console.log('All settings already exist. No initialization needed.');
     }
@@ -42,6 +49,7 @@ export function registerBackgroundListeners() {
       await initializeDefaultSettings();
     } else if (details.reason === 'update') {
       console.log('Extension updated to version', chrome.runtime.getManifest().version);
+      await initializeDefaultSettings();
     }
   });
 

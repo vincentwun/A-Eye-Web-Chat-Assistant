@@ -6,6 +6,9 @@ export const lmstudioModels = {
   Gemma: ['google/gemma-4-e2b-qat', 'google/gemma-4-e4b-qat', 'google/gemma-4-12b-qat', 'google/gemma-4-26b-a4b-qat', 'google/gemma-4-31b-qat'],
   Qwen: ['qwen/qwen3.5-2b', 'qwen/qwen3.5-4b', 'qwen/qwen3.5-9b', 'qwen/qwen3.5-27b', 'qwen/qwen3.5-35b-a3b'],
 };
+export const openRouterModels = {
+  Gemma: ['google/gemma-4-26b-a4b-it', 'google/gemma-4-31b-it', 'google/gemma-3-4b-it'],
+};
 export function isCustomModel(groups: Record<string, string[]>, value: string) {
   return !Object.values(groups).some(models => models.includes(value));
 }

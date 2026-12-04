@@ -25,11 +25,11 @@ export async function navigateBoundTab(
     do {
       if (task.signal?.aborted) return failure('CANCELLED', 'Task cancelled.');
       const after = await tabs.get(task.tabId);
-      if (after.id !== task.tabId || !after.url || (new URL(after.url).origin !== url.origin && after.url !== before.url)) {
+      if (after.id !== task.tabId || !after.url || (!(task.allowedOrigins ?? [task.origin]).includes(new URL(after.url).origin) && after.url !== before.url)) {
         return failure('SCOPE_CHANGED', 'The tab left the authorized scope.');
       }
       if (after.status === 'loading') sawLoading = true;
-      if (after.status === 'complete' && after.url === url.href && (before.url !== url.href || sawLoading)) {
+      if (after.status === 'complete' && (after.url !== before.url || (url.href === before.url && sawLoading)) && (task.allowedOrigins ?? [task.origin]).includes(new URL(after.url).origin)) {
         return { ok: true as const, data: { url: after.url } };
       }
       if (Date.now() >= deadline) break;

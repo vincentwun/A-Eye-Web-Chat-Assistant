@@ -41,6 +41,12 @@ for (const useReactModel of [true]) test(`side panel sends chat, repeats and cle
     await app.handleRepeat();
     assert.equal(repeated, 'assistant reply');
     assert.equal(typeof app.getAgentSession, 'function');
+    const originalGetApiConfig = app.stateManager.getApiConfig.bind(app.stateManager);
+    app.stateManager.getApiConfig = () => ({ activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: 'google/gemma-4-26b-a4b-it', openRouterApiKey: 'test-key' });
+    assert.ok(await app.getAgentSession(), 'OpenRouter agent must be available without a capability test');
+    app.stateManager.getApiConfig = () => ({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'proxy' });
+    assert.equal(await app.getAgentSession(), null, 'Unsupported providers must retain ordinary chat');
+    app.stateManager.getApiConfig = originalGetApiConfig;
     let imageTurn;
     app.getAgentSession = async () => (app.agentSession = { appendExternalTurn: (...turn) => { imageTurn = turn; } });
     app.stateManager.updateLastImageData('data:image/png;base64,YQ==', 'image/png');

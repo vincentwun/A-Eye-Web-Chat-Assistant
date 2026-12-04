@@ -55,3 +55,23 @@ test('background dispatches agent messages only for a trusted side panel', async
     assert.equal((await send({ type: 'agentCancel', taskId: started.data.taskId }, panel)).ok, true);
   } finally { delete globalThis.chrome; }
 });
+
+
+test('extension update removes the retired API key while preserving proxy settings', async () => {
+  const { registerBackgroundListeners } = await import('../../src/background/backgroundRuntime.ts');
+  let installed;
+  let data = { apiSettings: { cloudProvider: 'gemini', cloudApiMethod: 'proxy', cloudApiKey: 'old', gcpApiKey: 'keep', cloudProxyUrl: 'https://proxy.invalid' }, userPrompts: {}, 'aeye-voice-settings': {} };
+  globalThis.chrome = {
+    runtime: { id: 'ext', getURL: path => path, getManifest: () => ({ version: 'test' }), onInstalled: { addListener: fn => { installed = fn; } }, onMessage: { addListener() {} } },
+    storage: { local: { get: async () => structuredClone(data), set: async value => { Object.assign(data, value); } } },
+    tabs: {}, scripting: {}, sidePanel: { setPanelBehavior() {} }, commands: { onCommand: { addListener() {} } },
+  };
+  try {
+    registerBackgroundListeners();
+    await installed({ reason: 'update' });
+    assert.deepEqual(data.apiSettings, { cloudProvider: 'gemini', cloudApiMethod: 'proxy', gcpApiKey: 'keep', cloudProxyUrl: 'https://proxy.invalid' });
+    data.apiSettings = { cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'old', openRouterApiKey: 'keep' };
+    await installed({ reason: 'update' });
+    assert.deepEqual(data.apiSettings, { cloudProvider: 'openrouter', cloudApiMethod: 'direct', openRouterApiKey: 'keep' });
+  } finally { delete globalThis.chrome; }
+});

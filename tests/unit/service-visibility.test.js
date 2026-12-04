@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import { cloudVisibility, localVisibility } from '../../src/features/settings/serviceVisibility.ts';
 
 test('cloud service shows only its configuration fields', () => {
-  assert.deepEqual(cloudVisibility('gemini'), { gateway: false, geminiKey: true, geminiModel: true, openRouter: false });
-  assert.deepEqual(cloudVisibility('gateway'), { gateway: true, geminiKey: false, geminiModel: true, openRouter: false });
-  assert.deepEqual(cloudVisibility('mistral'), { gateway: false, geminiKey: false, geminiModel: false, openRouter: false });
-  assert.deepEqual(cloudVisibility('openrouter'), { gateway: false, geminiKey: false, geminiModel: false, openRouter: true });
+  assert.deepEqual(cloudVisibility('gateway'), { gateway: true, geminiModel: true, openRouter: false });
+  assert.deepEqual(cloudVisibility('mistral'), { gateway: false, geminiModel: false, openRouter: false });
+  assert.deepEqual(cloudVisibility('openrouter'), { gateway: false, geminiModel: false, openRouter: true });
 });
 
 test('local service shows its model and URL fields', () => {

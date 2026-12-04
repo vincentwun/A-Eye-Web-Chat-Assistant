@@ -8,7 +8,6 @@ test('agent provider factory uses the selected provider and configured model', a
   const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts').catch(() => ({}));
   assert.equal(typeof createAgentModel, 'function');
   const configs = [
-    [{ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'key', cloudModelName: 'gemini-custom' }, 'gemini-custom', 'google'],
     [{ activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterApiKey: 'key', openRouterModelName: 'qwen/qwen3.5-9b' }, 'qwen/qwen3.5-9b', 'openrouter'],
     [{ activeApiMode: 'local', localApiMode: 'ollama', localMultimodalModel: 'qwen-custom' }, 'qwen-custom', 'ollama'],
   ];
@@ -27,8 +26,8 @@ test('legacy Mistral settings remain unsupported by the agent provider', async (
 test('agent provider factory rejects missing credentials and unsupported proxy or provider', async () => {
   const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts').catch(() => ({}));
   assert.equal(typeof createAgentModel, 'function');
-  assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: 'model' }), /key/i);
-  assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'proxy', cloudModelName: 'model', cloudApiKey: 'key' }), /unsupported/i);
+  assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudModelName: 'model' }), /unsupported/i);
+  assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'proxy', cloudModelName: 'model' }), /unsupported/i);
   assert.throws(() => createAgentModel({ activeApiMode: 'local', localApiMode: 'vllm' }), /unsupported/i);
   assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: 'model' }), /key/i);
   assert.throws(() => createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterApiKey: 'key' }), /model/i);
@@ -101,52 +100,3 @@ test('OpenRouter transport preserves tool calls and results through the agent', 
   assert.equal(returned.tool_call_id, 'nav-id');
   assert.deepEqual(JSON.parse(returned.content), { ok: true, data: { url: 'https://example.com/' } });
 });
-
-test('gemini transport preserves tool calls and results through the agent', async () => {
-    const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
-    const requests = [];
-    const fetch = async (url, init) => {
-      requests.push(JSON.parse(init.body));
-      const part = requests.length === 1
-        ? { functionCall: { id: 'nav-id', name: 'browser_navigate', args: { url: 'https://example.com/' } } }
-        : { text: 'Opened.' };
-      return Response.json({ candidates: [{ content: { role: 'model', parts: [part] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } });
-    };
-    const config = { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudModelName: 'model', cloudApiKey: 'key' };
-    const model = createAgentModel(config, fetch);
-    const tools = createBrowserTools({ navigate: async url => ({ ok: true, data: { url } }) });
-    const result = await runAgent({ model, messages: [{ role: 'user', content: 'Open example.com' }], tools });
-    assert.equal(result.text, 'Opened.');
-    const parts = requests[1].contents.flatMap(content => content.parts);
-    const toolResult = parts.find(part => part.functionResponse)?.functionResponse;
-    assert.equal(toolResult.name, 'browser_navigate');
-    assert.deepEqual(toolResult.response.content, { ok: true, data: { url: 'https://example.com/' } });
-  });
-
-for (const modelId of ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']) {
-  test(`${modelId} sends browser tool results back through the Gemini transport`, async () => {
-    const { createAgentModel } = await import('../../src/features/chat/api/agentProvider.ts');
-    const requests = [];
-    const replies = [
-      { functionCall: { name: 'browser_navigate', args: { url: 'https://example.com/' } } },
-      { functionCall: { name: 'browser_snapshot', args: {} } },
-      { text: 'The page is open.' },
-    ];
-    const fetch = async (url, init) => {
-      requests.push({ url: String(url), body: JSON.parse(init.body) });
-      return Response.json({ candidates: [{ content: { role: 'model', parts: [replies[requests.length - 1]] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } });
-    };
-    const model = createAgentModel({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: modelId, cloudApiKey: 'test-key' }, fetch);
-    const tools = createBrowserTools({
-      navigate: async url => ({ ok: true, data: { url } }),
-      snapshot: async () => ({ ok: true, data: { title: 'Example', elements: [] } }),
-    });
-    const result = await runAgent({ model, messages: [{ role: 'user', content: 'Open example.com and inspect it.' }], tools });
-    assert.equal(result.text, 'The page is open.');
-    assert.equal(requests.length, 3);
-    assert.ok(requests.every(request => request.url.includes(`/models/${modelId}:generateContent`)));
-    const returned = requests[2].body.contents.flatMap(content => content.parts).filter(part => part.functionResponse).map(part => part.functionResponse);
-    assert.deepEqual(returned.map(item => item.name), ['browser_navigate', 'browser_snapshot']);
-    assert.deepEqual(returned[1].response.content, { ok: true, data: { title: 'Example', elements: [] } });
-  });
-}

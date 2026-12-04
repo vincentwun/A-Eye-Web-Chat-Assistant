@@ -9,7 +9,7 @@ import {
 import { createRoot } from "react-dom/client";
 import { voiceSettingsStorageKey } from "./languagesSettings";
 import { cloudSelectionFromSettings } from "./providerSelection";
-import { ollamaModels, lmstudioModels, isCustomModel } from "./modelChoices";
+import { ollamaModels, lmstudioModels, openRouterModels, isCustomModel } from "./modelChoices";
 import { selectVoice } from "./voiceSelection";
 import {
   createOptionsWriter,
@@ -32,9 +32,6 @@ function ResourceCard() {
     <>
       <h2>Resource</h2>
       <div className="resource-links">
-        <a href="https://aistudio.google.com/welcome" target="_blank">
-          Get Gemini API Key
-        </a>
         <a
           href="https://github.com/vincentwun/A-Eye-Web-Chat-Assistant/blob/main/README.md"
           target="_blank"
@@ -81,6 +78,7 @@ function collectOptions(
       "custom-lmstudio-model-input",
       "lmstudioModelName",
     ],
+    ["openrouter-model-name-select", "custom-openrouter-model-input", "openRouterModelName"],
   ]) {
     const select = form.querySelector<HTMLSelectElement>(`#${selectId}`);
     if (select?.value === "custom")
@@ -95,12 +93,13 @@ function OptionsApp() {
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(
     null,
   );
-  const [cloud, setCloud] = useState("gemini");
+  const [cloud, setCloud] = useState("openrouter");
   const [local, setLocal] = useState("ollama");
-  const cloudRef = useRef("gemini");
+  const cloudRef = useRef("openrouter");
   const localRef = useRef("ollama");
   const [ollamaCustom, setOllamaCustom] = useState(false);
   const [lmstudioCustom, setLmstudioCustom] = useState(false);
+  const [openRouterCustom, setOpenRouterCustom] = useState(false);
   const [scale, setScale] = useState(100);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [testingAgent, setTestingAgent] = useState(false);
@@ -147,6 +146,9 @@ function OptionsApp() {
         );
         setLmstudioCustom(
           isCustomModel(lmstudioModels, String(settings.lmstudioModelName)),
+        );
+        setOpenRouterCustom(
+          isCustomModel(openRouterModels, String(settings.openRouterModelName)),
         );
         voiceRef.current = String(saved.voice.ttsVoiceName ?? "");
         setInitial(next);
@@ -241,7 +243,7 @@ function OptionsApp() {
       setNotice({
         text: passed
           ? "Tool calling test passed for the selected model."
-          : "Tool calling test failed; browser actions remain unavailable.",
+          : "Tool calling test failed; this model may not reliably use browser tools.",
         error: !passed,
       });
     } catch {
@@ -305,8 +307,10 @@ function OptionsApp() {
     },
     ollamaCustom,
     lmstudioCustom,
+    openRouterCustom,
     setOllamaCustom,
     setLmstudioCustom,
+    setOpenRouterCustom,
     voices,
     selectedVoice,
     setSelectedVoice,

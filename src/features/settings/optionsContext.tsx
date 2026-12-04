@@ -8,8 +8,10 @@ export type OptionsView = OptionData & {
   setLocal(value: string): void;
   ollamaCustom: boolean;
   lmstudioCustom: boolean;
+  openRouterCustom: boolean;
   setOllamaCustom(value: boolean): void;
   setLmstudioCustom(value: boolean): void;
+  setOpenRouterCustom(value: boolean): void;
   voices: SpeechSynthesisVoice[];
   selectedVoice: string;
   setSelectedVoice(value: string): void;

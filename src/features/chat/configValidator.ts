@@ -70,7 +70,7 @@ export class ConfigValidator {
         let serviceName;
 
         if (cloudProvider === 'gemini') {
-            serviceName = state.cloudApiMethod === 'proxy' ? 'gemini-proxy' : 'gemini-direct';
+            serviceName = state.cloudApiMethod === 'proxy' ? 'gemini-proxy' : 'unsupported';
         } else {
             serviceName = cloudProvider;
         }

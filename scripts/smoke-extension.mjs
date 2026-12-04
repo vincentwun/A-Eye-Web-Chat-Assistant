@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -8,6 +8,9 @@ import { createServer } from "node:http";
 const binary = process.argv[2];
 if (!binary)
   throw new Error("Usage: node scripts/smoke-extension.mjs <browser-binary>");
+const openRouterKey = process.env.OPENROUTER_API_KEY;
+if (!openRouterKey) throw new Error("OPENROUTER_API_KEY is required.");
+const openRouterModel = process.env.OPENROUTER_MODEL || "google/gemma-4-26b-a4b-it";
 await mkdir(".wxt", { recursive: true });
 const profile = await mkdtemp(path.resolve(".wxt/smoke-"));
 const upgrade = process.argv.includes("--upgrade");
@@ -52,7 +55,7 @@ const server = createServer((request, response) => {
   }
   response.writeHead(200, { "content-type": "text/html" });
   response.end(
-    '<!doctype html><title>Extension smoke test</title><body>Test page <input id="test-input" aria-label="Search"> <button id="test-button" onclick="this.textContent=\'Clicked\'">Click me</button></body>',
+    '<!doctype html><title>Extension smoke test</title><body>Test page <input id="test-input" aria-label="Search" onkeydown="this.dataset.lastKey=event.key"> <button id="test-button" onclick="this.textContent=\'Clicked\'">Click me</button></body>',
   );
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -72,6 +75,7 @@ const browser = spawn(
   ],
   { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"], windowsHide: true },
 );
+const browserExited = new Promise(resolve => browser.once("exit", resolve));
 let nextId = 0;
 let buffer = "";
 const pending = new Map();
@@ -243,7 +247,7 @@ try {
   );
   assert.ok(resources.every(Boolean));
   await evaluate(
-    `(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'local', localApiMode:'ollama', ollamaApiUrl:'http://127.0.0.1:${server.address().port}', localMultimodalModel:'smoke-model'}}); })()`,
+    `(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'cloud', cloudProvider:'openrouter', openRouterApiKey:${JSON.stringify(openRouterKey)}, openRouterModelName:${JSON.stringify(openRouterModel)}}}); })()`,
   );
   let panelSession;
   for (const [page, selector] of [
@@ -279,14 +283,14 @@ try {
       assert.ok(settingsReady, "Side panel settings did not load");
       assert.equal(
         await evaluate(
-          "window.aiScreenReader.configValidator.isLocalModeConfigValid()",
+          "window.aiScreenReader.configValidator.isCloudModeConfigValid()",
           pageSession,
         ),
         true,
-        "Configured local provider must pass validation",
+        "Configured OpenRouter provider must pass validation",
       );
       await evaluate(
-        `(() => { const input = document.querySelector('#user-input'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Hello from smoke test'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`,
+        `(() => { const input = document.querySelector('#user-input'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Reply with the single word SMOKEOK.'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`,
         pageSession,
       );
       await evaluate(
@@ -294,20 +298,16 @@ try {
         pageSession,
       );
       let responseVisible = false;
-      for (let i = 0; i < 100 && !responseVisible; i++) {
+      for (let i = 0; i < 600 && !responseVisible; i++) {
         await delay(100);
         responseVisible = await evaluate(
-          `document.querySelector('#conversation').textContent.includes('Mock provider response')`,
+          `/SMOKEOK/i.test(document.querySelector('#conversation .message-assistant')?.textContent || '')`,
           pageSession,
         );
       }
       assert.ok(
         responseVisible,
-        `Side panel did not display mock provider response: ${await evaluate(`document.querySelector('#conversation').textContent`, pageSession)}; requests=${requests.length}`,
-      );
-      assert.equal(requests[0]?.model, "smoke-model");
-      assert.ok(
-        JSON.stringify(requests[0]?.messages).includes("Hello from smoke test"),
+        `Side panel did not display OpenRouter response: ${await evaluate(`document.querySelector('#conversation').textContent`, pageSession)}`,
       );
       const rendering = await evaluate(
         `new Promise(resolve => {
@@ -331,11 +331,6 @@ try {
       );
       assert.deepEqual(resourceCard, [
         {
-          text: "Get Gemini API Key",
-          href: "https://aistudio.google.com/welcome",
-          target: "_blank",
-        },
-        {
           text: "User Manual",
           href: "https://github.com/vincentwun/A-Eye-Web-Chat-Assistant/blob/main/README.md",
           target: "_blank",
@@ -355,14 +350,9 @@ try {
       });
       for (const [radio, visible, hidden] of [
         [
-          "cloud-select-gemini",
-          "gemini-api-key-container",
-          "proxy-url-container",
-        ],
-        [
           "cloud-select-gateway",
           "proxy-url-container",
-          "gemini-api-key-container",
+          "openrouter-api-key-container",
         ],
         [
           "local-select-ollama",
@@ -397,6 +387,11 @@ try {
         );
       }
       assert.equal(scale, 125, "Options page must save settings");
+      await evaluate(`document.getElementById('cloud-select-openrouter').click()`, pageSession);
+      for (let i = 0; i < 50; i++) {
+        if (await evaluate(`chrome.storage.local.get('apiSettings').then(data => data.apiSettings.cloudProvider === 'openrouter')`)) break;
+        await delay(100);
+      }
     }
   }
   const tabId = await evaluate(
@@ -479,6 +474,32 @@ try {
     if (!panelReady) await delay(100);
   }
   assert.ok(panelReady, "The side panel must load before starting a browser task");
+  const askAgent = async (prompt) => {
+    await evaluate(`(() => { const app = window.aiScreenReader; app.uiManager.setInput(${JSON.stringify(prompt)}); globalThis.__agentDone = false; app.handleSendMessage().finally(() => { globalThis.__agentDone = true; }); })()`, panelSession);
+    let done = false;
+    for (let i = 0; i < 1200 && !done; i++) {
+      await delay(100);
+      done = await evaluate(`globalThis.__agentDone`, panelSession);
+    }
+    assert.ok(done, `Agent request timed out: ${prompt}`);
+    return evaluate(`document.querySelector('#conversation').textContent`, panelSession);
+  };
+  let transcript = await askAgent('Use browser_read_page to read this page and tell me its title.');
+  assert.match(transcript, /Browser tool: read page/i, 'OpenRouter must call browser_read_page');
+  transcript = await askAgent('Use browser_snapshot and browser_type to type hello into the Search input.');
+  assert.match(transcript, /Browser tool: snapshot/i, 'OpenRouter must call browser_snapshot');
+  assert.match(transcript, /Browser tool: type/i, 'OpenRouter must call browser_type');
+  assert.equal(await evaluate(`chrome.scripting.executeScript({target:{tabId:${tabId}},func:() => document.querySelector('#test-input').value}).then(result => result[0].result)`), 'hello');
+  transcript = await askAgent('Use browser_snapshot and browser_press_key to press ArrowDown on the Search input.');
+  assert.match(transcript, /Browser tool: press key/i, 'OpenRouter must call browser_press_key');
+  assert.equal(await evaluate(`chrome.scripting.executeScript({target:{tabId:${tabId}},func:() => document.querySelector('#test-input').dataset.lastKey}).then(result => result[0].result)`), 'ArrowDown');
+  transcript = await askAgent('Use browser_snapshot and browser_click to click the Click me button.');
+  assert.match(transcript, /Browser tool: click/i, 'OpenRouter must call browser_click');
+  assert.equal(await evaluate(`chrome.scripting.executeScript({target:{tabId:${tabId}},func:() => document.querySelector('#test-button').textContent}).then(result => result[0].result)`), 'Clicked');
+  transcript = await askAgent(`Use browser_navigate to open http://127.0.0.1:${server.address().port}/agent in this tab.`);
+  assert.match(transcript, /Browser tool: navigate/i, 'OpenRouter must call browser_navigate');
+  assert.equal(await evaluate(`chrome.tabs.get(${tabId}).then(tab => tab.url)`), `http://127.0.0.1:${server.address().port}/agent`);
+  await evaluate(`chrome.scripting.executeScript({target:{tabId:${tabId}},func:() => { document.querySelector('#test-button').textContent = 'Click me'; }})`);
   const start = await evaluate(
     `chrome.runtime.sendMessage({type:'agentStart',tabId:${tabId}})`,
     panelSession,
@@ -539,10 +560,23 @@ try {
     ).ok,
     true,
   );
+  const beforeGoogle = await evaluate(`document.querySelector('#conversation').textContent`, panelSession);
+  const googleTranscript = await askAgent('open google.com');
+  assert.doesNotMatch(googleTranscript, /navigate failed \(SCOPE_REJECTED\)/i);
+  assert.match(await evaluate(`chrome.tabs.get(${tabId}).then(tab => tab.url)`), /^https:\/\/(?:www\.)?google\.com(?:[/:?#]|$)/);
+  const googleReply = googleTranscript.slice(beforeGoogle.length);
+  assert.doesNotMatch(googleReply, /argument schemas|native functions/i);
+  const googleAnswer = await evaluate(`document.querySelector('#conversation .message-assistant:last-child')?.textContent || ''`, panelSession);
+  assert.match(googleAnswer, /\b(?:google|open(?:ed)?|done)\b/i, `Unexpected response: ${googleAnswer}`);
+  const hkoTranscript = await askAgent('HKO webpage? take me in');
+  assert.doesNotMatch(hkoTranscript.slice(googleTranscript.length), /navigate failed/i);
+  assert.match(await evaluate(`chrome.tabs.get(${tabId}).then(tab => tab.url)`), /^https:\/\/(?:www\.)?hko\.gov\.hk(?:[/:?#]|$)/, hkoTranscript.slice(googleTranscript.length));
   console.log(
     `PASS ${path.basename(binary)}${upgrade ? " upgrade" : ""}: settings, chat, microphone, page messaging, actions and resources`,
   );
 } finally {
   await call("Browser.close").catch(() => browser.kill());
+  await browserExited;
+  await rm(profile, { recursive: true, force: true });
   server.close();
 }

@@ -31,6 +31,10 @@ test('agent returns structured tool results to the model on the next step', asyn
   const toolMessage = model.doGenerateCalls[1].prompt.find(message => message.role === 'tool');
   assert.equal(toolMessage.content[0].toolCallId, 'call-1');
   assert.deepEqual(toolMessage.content[0].output.value, { ok: true, data: 'ready' });
+  const system = model.doGenerateCalls[1].prompt.find(message => message.role === 'system');
+  assert.match(system.content, /respond to the user's request/i);
+  assert.match(system.content, /tool schemas/i);
+  assert.match(system.content, /failed or could not be verified/i);
 });
 
 test('agent instructions use the configured language and do not request command tokens', async () => {

@@ -29,17 +29,21 @@ test('React options loads and saves existing settings, including custom models',
   let mounted;
   try {
     mounted = await import(bundle.href);
-    for (let attempt = 0; attempt < 100 && !document.getElementById('cloud-api-key-input'); attempt++) {
+    for (let attempt = 0; attempt < 100 && !document.getElementById('openrouter-api-key-input'); attempt++) {
       await new Promise(resolve => setTimeout(resolve, 20));
     }
     const root = document.getElementById('options-root');
-    assert.equal(document.getElementById('cloud-api-key-input').value, 'secret');
+    assert.equal(document.getElementById('cloud-api-key-input'), null);
+    assert.equal(document.getElementById('cloud-select-gemini'), null);
     assert.ok(document.getElementById('cloud-select-openrouter'));
     const openRouterKey = document.getElementById('openrouter-api-key-input');
-    const openRouterModel = document.getElementById('openrouter-model-name-input');
+    const openRouterModel = document.getElementById('openrouter-model-name-select');
     assert.equal(openRouterKey.value, 'openrouter-secret');
-    assert.equal(openRouterModel.value, 'qwen/qwen3.5-9b');
-    assert.match(document.getElementById('openrouter-api-key-container').className, /hidden/);
+    assert.equal(openRouterModel.value, 'custom');
+    assert.equal(document.getElementById('custom-openrouter-model-input').value, 'qwen/qwen3.5-9b');
+    assert.deepEqual([...openRouterModel.options].map(option => option.value), [
+      'google/gemma-4-26b-a4b-it', 'google/gemma-4-31b-it', 'google/gemma-3-4b-it', 'custom',
+    ]);
     const openRouterChoice = document.getElementById('cloud-select-openrouter');
     openRouterChoice.checked = true;
     openRouterChoice.dispatchEvent(new window.Event('click', { bubbles: true }));
@@ -49,6 +53,22 @@ test('React options loads and saves existing settings, including custom models',
     assert.equal(stored.apiSettings.cloudProvider, 'openrouter');
     assert.equal(stored.apiSettings.openRouterApiKey, 'openrouter-secret');
     assert.equal(stored.apiSettings.openRouterModelName, 'qwen/qwen3.5-9b');
+    for (const option of openRouterModel.options) option.selected = false;
+    [...openRouterModel.options].find(option => option.value === 'google/gemma-4-31b-it').selected = true;
+    openRouterModel.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.openRouterModelName, 'google/gemma-4-31b-it');
+    assert.match(document.getElementById('custom-openrouter-model-container').className, /hidden/);
+    for (const option of openRouterModel.options) option.selected = false;
+    [...openRouterModel.options].find(option => option.value === 'custom').selected = true;
+    openRouterModel.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.doesNotMatch(document.getElementById('custom-openrouter-model-container').className, /hidden/);
+    const customOpenRouter = document.getElementById('custom-openrouter-model-input');
+    customOpenRouter.value = 'provider/custom-model';
+    customOpenRouter.dispatchEvent(new window.Event('focusout', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.openRouterModelName, 'provider/custom-model');
     const geminiModel = document.getElementById('cloud-model-name-input');
     assert.equal(geminiModel.value, 'existing-model-id');
     assert.deepEqual([...geminiModel.options].map(option => option.value), ['existing-model-id', 'gemini-2.5-flash']);
@@ -71,7 +91,7 @@ test('React options loads and saves existing settings, including custom models',
     assert.equal(document.getElementById('local-select-vllm'), null);
     document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.equal(stored.apiSettings.cloudApiKey, 'secret');
+    assert.equal(stored.apiSettings.cloudProvider, 'openrouter');
     assert.equal(stored.apiSettings.cloudModelName, 'existing-model-id');
     assert.equal(stored.apiSettings.localApiMode, 'vllm');
     assert.equal(stored.apiSettings.localApiUrl, 'http://localhost:8000');

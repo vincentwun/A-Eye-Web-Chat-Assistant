@@ -5,7 +5,7 @@ import { MockLanguageModelV4 } from 'ai/test';
 const response = (content, reason) => ({ content, finishReason: { unified: reason, raw: reason },
   usage: { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } }, warnings: [] });
 
-test('tool calling is enabled only for the verified exact provider and model', async () => {
+test('stored capability results are scoped to the exact provider and model', async () => {
   const { agentCapabilityKey, isAgentCapabilityVerified } = await import('../../src/features/chat/api/agentCapability.ts').catch(() => ({}));
   assert.equal(typeof agentCapabilityKey, 'function');
   const config = { activeApiMode: 'local', localApiMode: 'ollama', localMultimodalModel: 'qwen3:8b' };
@@ -48,4 +48,9 @@ test('a failed capability retest disables a previous success', async () => {
   const model = new MockLanguageModelV4({ doGenerate: response([{ type: 'text', text: 'Done' }], 'stop') });
   assert.equal(await verifyAgentCapability(config, storage, model), false);
   assert.equal(saved[agentCapabilitiesStorageKey][key], false);
+});
+
+test('retired Google AI Studio endpoint is not eligible for browser tools', async () => {
+  const { agentCapabilityKey } = await import('../../src/features/chat/api/agentCapability.ts');
+  assert.equal(agentCapabilityKey({ activeApiMode: 'cloud', cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudModelName: 'example' }), null);
 });

@@ -3,7 +3,30 @@ import react from "@vitejs/plugin-react";
 import { join } from "node:path";
 
 export default defineConfig({
-  vite: () => ({ plugins: [react()] }),
+  vite: () => ({
+    plugins: [react(), {
+      name: "fix-zod-comment-annotations",
+      enforce: "pre",
+      transform(code, id) {
+        if (!/\/node_modules\/zod\/v4\/core\/(regexes|util)\.js$/.test(id)) return;
+        // Zod's explanatory comments contain a token Rollup mistakes for an annotation.
+        return code.replaceAll("`@__PURE__`", "`PURE`");
+      },
+    }, {
+      name: "split-browser-dependencies",
+      outputOptions(options) {
+        if (!options.inlineDynamicImports) return {
+          ...options,
+          manualChunks(id) {
+            if (id.includes("/node_modules/zod/")) return "zod";
+            if (id.includes("/node_modules/@ai-sdk/provider-utils/")) return "ai-provider-utils";
+            const language = id.match(/\/highlight\.js\/lib\/languages\/([^/]+)\.js$/);
+            if (language) return `highlight-languages-${Math.floor((language[1].charCodeAt(0) - 97) / 6)}`;
+          },
+        };
+      },
+    }],
+  }),
   publicDir: "src",
   manifest: {
     name: "A-Eye Web Chat Assistant",

@@ -43,18 +43,16 @@ export async function verifyLiveModel(model, config) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [provider, modelId] = process.argv.slice(2);
-  const apiKey = provider === 'gemini' ? process.env.GEMINI_API : provider === 'openrouter' ? process.env.OPENROUTER_API_KEY : '';
-  if (!['gemini', 'openrouter'].includes(provider) || !modelId || !apiKey) {
-    console.error('Usage: node --env-file=.env scripts/verify-live-agent.mjs <gemini|openrouter> <model-id> (requires the corresponding API key)');
+  const apiKey = provider === 'openrouter' ? process.env.OPENROUTER_API_KEY : '';
+  if (provider !== 'openrouter' || !modelId || !apiKey) {
+    console.error('Usage: node --env-file=.env scripts/verify-live-agent.mjs openrouter <model-id> (requires the corresponding API key)');
     process.exitCode = 1;
   } else {
-    const config = provider === 'gemini'
-      ? { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: modelId, cloudApiKey: apiKey }
-      : { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: modelId, openRouterApiKey: apiKey };
+    const config = { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: modelId, openRouterApiKey: apiKey };
     const report = await verifyLiveModel(createAgentModel(config), config);
     const require = createRequire(import.meta.url);
-    const sdk = Object.fromEntries(['ai', '@ai-sdk/google', '@ai-sdk/openai-compatible'].map(name => [name, require(`${name}/package.json`).version]));
-    console.log(JSON.stringify({ provider, model: modelId, endpoint: provider === 'gemini' ? 'Gemini direct' : 'https://openrouter.ai/api/v1', sdk, ...report, browser: 'simulated', vision: 'not tested', streaming: 'not tested' }));
+    const sdk = Object.fromEntries(['ai', '@ai-sdk/openai-compatible'].map(name => [name, require(`${name}/package.json`).version]));
+    console.log(JSON.stringify({ provider, model: modelId, endpoint: 'https://openrouter.ai/api/v1', sdk, ...report, browser: 'simulated', vision: 'not tested', streaming: 'not tested' }));
     if (Object.values(report).some(value => !value)) process.exitCode = 1;
   }
 }

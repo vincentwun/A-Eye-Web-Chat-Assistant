@@ -1,12 +1,11 @@
-import type { Content, GenerateContentResponse, Part } from '@google/genai';
+type Part = { text?: string; inlineData?: { mimeType?: string; data?: string } };
+type Content = { role?: string; parts?: Part[] };
 import type { StandardMessage } from './apiService.ts';
 
 type GeminiConfig = {
-  cloudApiMethod?: string;
   cloudModelName?: string;
   cloudProxyUrl?: string;
   gcpApiKey?: string;
-  cloudApiKey?: string;
 };
 type GeminiPart = { text?: string; inline_data?: { mime_type?: string; data: string } };
 type SafetyRating = { category?: string; probability?: string };
@@ -137,41 +136,6 @@ function formatResponseText(data: GeminiResponseText, connectionMethod: string) 
   return `Error: Could not parse ${connectionMethod === 'proxy' ? 'proxied ' : ''}Gemini response.`;
 }
 
-async function sendDirectGeminiRequest(
-  apiKey: string,
-  model: string,
-  contents: Content[],
-  systemInstruction?: Content,
-) {
-  let ApiErrorType: typeof import('@google/genai').ApiError | undefined;
-  try {
-    const { ApiError, GoogleGenAI } = await import('@google/genai');
-    ApiErrorType = ApiError;
-    const ai = new GoogleGenAI({ apiKey, apiVersion: 'v1beta' });
-    const response = await ai.models.generateContent({
-      model,
-      contents,
-      config: {
-        ...(!GEMMA_MODELS.has(model) && { tools: GEMINI_TOOLS }),
-        ...(systemInstruction && { systemInstruction }),
-        ...(MODELS_WITH_DYNAMIC_THINKING.has(model) && {
-          thinkingConfig: { thinkingBudget: -1 },
-        }),
-        // Match the existing single-request behavior instead of silently issuing follow-up calls.
-        automaticContinuation: false,
-      },
-    });
-    return formatResponseText(response as GenerateContentResponse, 'direct');
-  } catch (error) {
-    if (ApiErrorType && error instanceof ApiErrorType) {
-      throw new Error(`API Error via direct (${error.status}): ${error.message}`);
-    }
-    throw new Error(
-      `Failed to communicate with direct endpoint or process response: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
-}
-
 async function sendProxyGeminiRequest(
   apiConfig: GeminiConfig,
   model: string,
@@ -221,20 +185,13 @@ export async function sendGeminiRequest(
   standardMessages: StandardMessage[],
   mimeType?: string,
 ) {
-  const connectionMethod = apiConfig.cloudApiMethod || 'direct';
   const model = apiConfig.cloudModelName;
   if (!model) throw new Error('Cloud Gemini model name not set.');
 
   const { contents, systemInstruction } = createContents(standardMessages, mimeType);
   if (!contents.length) {
-    throw new Error(`Cannot send empty request to Gemini via ${connectionMethod} method.`);
+    throw new Error('Cannot send empty request to Gemini via proxy method.');
   }
 
-  if (connectionMethod === 'proxy') {
-    return sendProxyGeminiRequest(apiConfig, model, contents, systemInstruction);
-  }
-
-  const apiKey = apiConfig.cloudApiKey;
-  if (!apiKey) throw new Error('Cloud Gemini API Key not configured.');
-  return sendDirectGeminiRequest(apiKey, model, contents, systemInstruction);
+  return sendProxyGeminiRequest(apiConfig, model, contents, systemInstruction);
 }
