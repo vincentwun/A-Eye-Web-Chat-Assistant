@@ -3,6 +3,7 @@ export function cloudVisibility(service: string) {
     gateway: service === 'gateway',
     geminiModel: service === 'gateway',
     openRouter: service === 'openrouter',
+    cloudflare: service === 'cloudflare',
   };
 }
 

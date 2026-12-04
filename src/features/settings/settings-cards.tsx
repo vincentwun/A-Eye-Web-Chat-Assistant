@@ -6,7 +6,7 @@ import {
 import { languageOptions } from "./languageOptions";
 import { cloudVisibility, localVisibility } from "./serviceVisibility";
 import { fieldValue, useOptions } from "./optionsContext";
-import { ollamaModels, lmstudioModels, openRouterModels } from "./modelChoices";
+import { ollamaModels, lmstudioModels, openRouterModels, cloudflareModels } from "./modelChoices";
 
 type ServiceOption = { id: string; value: string; label: string };
 const geminiModels = ["gemini-2.5-flash"];
@@ -18,7 +18,7 @@ function ModelOptions({ groups }: { groups: Record<string, string[]> }) {
         <optgroup key={label} label={label}>
           {values.map((value) => (
             <option key={value} value={value}>
-              {value}
+              {value === '@cf/google/gemma-4-26b-a4b-it' ? 'Default: google/gemma-4-26b-a4b-it' : value}
             </option>
           ))}
         </optgroup>
@@ -80,6 +80,7 @@ export function CloudSettings() {
                 value: "gateway",
                 label: "Vertex AI",
               },
+              { id: "cloud-select-cloudflare", value: "cloudflare", label: "Cloudflare Workers AI" },
               {
                 id: "cloud-select-openrouter",
                 value: "openrouter",
@@ -88,7 +89,7 @@ export function CloudSettings() {
             ]}
           />
         </div>
-        {!["gateway", "openrouter"].includes(data.cloud) && (
+        {!["gateway", "openrouter", "cloudflare"].includes(data.cloud) && (
           <p>
             Previously selected cloud service is no longer supported. Select a
             service to continue.
@@ -161,6 +162,23 @@ export function CloudSettings() {
                 defaultValue={data.openRouterCustom ? fieldValue(data, "settings", "openRouterModelName") : ""}
                 placeholder="provider/model-name"
               />
+            </div>
+          </div>
+          <div className={`form-group${visible.cloudflare ? "" : " hidden"}`}>
+            <label htmlFor="cloudflare-auth-token-input">Cloudflare Auth Token</label>
+            <input type="password" id="cloudflare-auth-token-input" data-storage-key="cloudflareAuthToken" data-storage-type="settings" defaultValue={fieldValue(data, "settings", "cloudflareAuthToken")} />
+          </div>
+          <div className={`form-group${visible.cloudflare ? "" : " hidden"}`}>
+            <label htmlFor="cloudflare-account-id-input">Cloudflare Account ID</label>
+            <input type="text" id="cloudflare-account-id-input" data-storage-key="cloudflareAccountId" data-storage-type="settings" defaultValue={fieldValue(data, "settings", "cloudflareAccountId")} />
+          </div>
+          <div className={`form-group${visible.cloudflare ? "" : " hidden"}`}>
+            <label htmlFor="cloudflare-model-name-select">Cloudflare Model ID</label>
+            <select id="cloudflare-model-name-select" data-storage-key="cloudflareModelName" data-storage-type="settings" defaultValue={data.cloudflareCustom ? "custom" : fieldValue(data, "settings", "cloudflareModelName")} onChange={(event) => data.setCloudflareCustom(event.currentTarget.value === "custom")}>
+              <ModelOptions groups={cloudflareModels} />
+            </select>
+            <div className={data.cloudflareCustom ? "" : "hidden"}>
+              <input type="text" id="custom-cloudflare-model-input" aria-label="Custom Cloudflare Model ID" defaultValue={data.cloudflareCustom ? fieldValue(data, "settings", "cloudflareModelName") : ""} placeholder="@cf/provider/model-name" />
             </div>
           </div>
           <div

@@ -12,12 +12,15 @@ async function initializeDefaultSettings() {
     const currentSettings = await chrome.storage.local.get(keysToGet);
     const settingsToSave: Record<string, unknown> = {};
     if (currentSettings[settingsStorageKey] === undefined) {
-      settingsToSave[settingsStorageKey] = { ...defaultApiSettings };
+      settingsToSave[settingsStorageKey] = { ...defaultApiSettings, openRouterModelsMigrated: true };
       console.log('Initializing default API settings.');
     }
     const previous = currentSettings[settingsStorageKey];
+    if (previous && typeof previous === 'object' && !('openRouterModelsMigrated' in previous)) {
+      settingsToSave[settingsStorageKey] = { ...previous, openRouterModelName: defaultApiSettings.openRouterModelName, openRouterModelsMigrated: true };
+    }
     if (previous && typeof previous === 'object' && ('cloudApiKey' in previous || ('cloudProvider' in previous && previous.cloudProvider === 'gemini' && (!('cloudApiMethod' in previous) || previous.cloudApiMethod !== 'proxy')))) {
-      const settings: Record<string, unknown> = { ...previous };
+      const settings: Record<string, unknown> = { ...(settingsToSave[settingsStorageKey] as Record<string, unknown> || previous) };
       delete settings.cloudApiKey;
       if (settings.cloudProvider === 'gemini' && settings.cloudApiMethod !== 'proxy') settings.cloudProvider = 'openrouter';
       settingsToSave[settingsStorageKey] = settings;

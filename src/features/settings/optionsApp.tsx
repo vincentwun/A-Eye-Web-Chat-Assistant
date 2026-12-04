@@ -9,7 +9,7 @@ import {
 import { createRoot } from "react-dom/client";
 import { voiceSettingsStorageKey } from "./languagesSettings";
 import { cloudSelectionFromSettings } from "./providerSelection";
-import { ollamaModels, lmstudioModels, openRouterModels, isCustomModel } from "./modelChoices";
+import { ollamaModels, lmstudioModels, openRouterModels, cloudflareModels, isCustomModel } from "./modelChoices";
 import { selectVoice } from "./voiceSelection";
 import {
   createOptionsWriter,
@@ -79,6 +79,7 @@ function collectOptions(
       "lmstudioModelName",
     ],
     ["openrouter-model-name-select", "custom-openrouter-model-input", "openRouterModelName"],
+    ["cloudflare-model-name-select", "custom-cloudflare-model-input", "cloudflareModelName"],
   ]) {
     const select = form.querySelector<HTMLSelectElement>(`#${selectId}`);
     if (select?.value === "custom")
@@ -100,6 +101,7 @@ function OptionsApp() {
   const [ollamaCustom, setOllamaCustom] = useState(false);
   const [lmstudioCustom, setLmstudioCustom] = useState(false);
   const [openRouterCustom, setOpenRouterCustom] = useState(false);
+  const [cloudflareCustom, setCloudflareCustom] = useState(false);
   const [scale, setScale] = useState(100);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [testingAgent, setTestingAgent] = useState(false);
@@ -150,6 +152,7 @@ function OptionsApp() {
         setOpenRouterCustom(
           isCustomModel(openRouterModels, String(settings.openRouterModelName)),
         );
+        setCloudflareCustom(isCustomModel(cloudflareModels, String(settings.cloudflareModelName)));
         voiceRef.current = String(saved.voice.ttsVoiceName ?? "");
         setInitial(next);
       } catch (error) {
@@ -308,6 +311,8 @@ function OptionsApp() {
     ollamaCustom,
     lmstudioCustom,
     openRouterCustom,
+    cloudflareCustom,
+    setCloudflareCustom,
     setOllamaCustom,
     setLmstudioCustom,
     setOpenRouterCustom,

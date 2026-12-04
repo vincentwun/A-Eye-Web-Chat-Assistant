@@ -1,3 +1,4 @@
+import { tabScope } from '../browser-agent/tabScope.ts';
 import { VoiceController } from '../voice/voiceControl.ts';
 import { ScreenshotController } from '../browser-agent/screenShot.ts';
 import { ApiService } from './api/apiService.ts';
@@ -318,7 +319,7 @@ export class AIScreenReader {
         const template = (prompts.system_prompt as Record<string, string>)[promptKey] || '';
         const processed = this._getProcessedSystemPrompt(template);
         const behaviorInstructions = /Auxiliary Tools/i.test(processed) ? processed.split(/(?:WORKFLOW|TOOLS):/i)[0] : processed;
-        const identity = JSON.stringify([agentCapabilityKey(config), config.openRouterApiKey, responseLanguage, behaviorInstructions]);
+        const identity = JSON.stringify([agentCapabilityKey(config), config.openRouterApiKey, config.cloudflareAuthToken, responseLanguage, behaviorInstructions]);
         if (this.agentSession && identity === this.agentSessionIdentity) return this.agentSession;
         this.agentSession?.clear();
         this.agentSessionIdentity = identity;
@@ -329,8 +330,7 @@ export class AIScreenReader {
             createExecutor: async (signal, userText) => {
                 let tab: chrome.tabs.Tab | undefined;
                 try { [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); } catch { /* Chat remains available without a tab. */ }
-                let origin = '';
-                try { origin = new URL(tab?.url || '').origin; } catch { /* Browser actions will fail closed. */ }
+                const origin = tabScope(tab?.url || '') || ''; 
                 return createAgentBrowserExecutor({
                     tabId: tab?.id || 0,
                     origin,

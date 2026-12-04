@@ -31,7 +31,7 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 
 ### 系統架構
 
-![A-Eye architecture overview](images/architecture/architecture_v5.png)
+![A-Eye architecture overview](images/architecture/architecture_v6.png)
 
 #### 技術堆疊
 

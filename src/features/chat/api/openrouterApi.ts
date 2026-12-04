@@ -11,11 +11,15 @@ export async function sendOpenRouterRequest(
   if (!config.openRouterApiKey) throw new Error('OpenRouter API Key is required.');
   if (!config.openRouterModelName?.trim()) throw new Error('OpenRouter model ID is required.');
 
-  const response = await fetchImpl(`${openRouterBaseURL}/chat/completions`, {
+  return sendCompatibleRequest(openRouterBaseURL, config.openRouterApiKey, config.openRouterModelName.trim(), messages, mimeType, fetchImpl);
+}
+
+export async function sendCompatibleRequest(baseURL: string, apiKey: string, model: string, messages: Message[], mimeType: string, fetchImpl: typeof globalThis.fetch) {
+  const response = await fetchImpl(`${baseURL}/chat/completions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.openRouterApiKey}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: config.openRouterModelName.trim(),
+      model,
       messages: messages.map(({ role, content, images }) => ({
         role,
         content: images?.length
@@ -24,10 +28,10 @@ export async function sendOpenRouterRequest(
       })),
     }),
   });
-  if (!response.ok) throw new Error(`OpenRouter API request failed (${response.status}).`);
+  if (!response.ok) throw new Error(`API request failed (${response.status}).`);
   const data = await response.json() as { choices?: Array<{ message?: { content?: unknown } }> };
   const content = data.choices?.[0]?.message?.content;
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) return content.flatMap(part => part && typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string' ? [(part as { text: string }).text] : []).join('');
-  throw new Error('OpenRouter returned no assistant text.');
+  throw new Error('API returned no assistant text.');
 }

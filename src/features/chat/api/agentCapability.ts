@@ -15,6 +15,9 @@ export function agentCapabilityKey(config: AgentConfig): string | null {
   if (config.activeApiMode === 'cloud' && config.cloudProvider === 'openrouter' && config.openRouterModelName?.trim()) {
     return JSON.stringify(['openrouter', openRouterBaseURL, config.openRouterModelName.trim()]);
   }
+  if (config.activeApiMode === 'cloud' && config.cloudProvider === 'cloudflare' && config.cloudflareAccountId?.trim() && config.cloudflareModelName?.trim()) {
+    return JSON.stringify(['cloudflare', config.cloudflareAccountId.trim(), config.cloudflareModelName.trim()]);
+  }
   return null;
 }
 

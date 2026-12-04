@@ -484,6 +484,26 @@ try {
     assert.ok(done, `Agent request timed out: ${prompt}`);
     return evaluate(`document.querySelector('#conversation').textContent`, panelSession);
   };
+  // Evaluate the real user request before exercising the rest of the agent tools.
+  await evaluate(`chrome.tabs.update(${tabId}, {url: 'chrome://newtab/', active: true})`);
+  for (let i = 0; i < 100; i++) {
+    const tab = await evaluate(`chrome.tabs.get(${tabId})`);
+    if (tab.status === 'complete' && /^(chrome:\/\/(?:newtab|new-tab-page)\/)$/.test(tab.url)) break;
+    await delay(100);
+  }
+  const evalBefore = await evaluate(`document.querySelector('#conversation').textContent`, panelSession);
+  const evalTranscript = await askAgent('go to google.com');
+  const evalReply = evalTranscript.slice(evalBefore.length);
+  assert.match(evalReply, /Browser tool: navigate/i, `Agent must call navigation: ${evalReply}`);
+  assert.doesNotMatch(evalReply, /navigate failed/i, `Navigation must succeed: ${evalReply}`);
+  assert.match(await evaluate(`chrome.tabs.get(${tabId}).then(tab => tab.url)`), /^https:\/\/(?:www\.)?google\.com(?:[/:?#]|$)/, `Google must open: ${evalReply}`);
+  console.log('PASS eval: go to google.com from a Chrome new tab');
+  await evaluate(`chrome.tabs.update(${tabId}, {url: ${JSON.stringify(`http://127.0.0.1:${server.address().port}/`)}, active: true})`);
+  for (let i = 0; i < 100; i++) {
+    const tab = await evaluate(`chrome.tabs.get(${tabId})`);
+    if (tab.status === 'complete' && tab.url.startsWith(`http://127.0.0.1:${server.address().port}/`)) break;
+    await delay(100);
+  }
   let transcript = await askAgent('Use browser_read_page to read this page and tell me its title.');
   assert.match(transcript, /Browser tool: read page/i, 'OpenRouter must call browser_read_page');
   transcript = await askAgent('Use browser_snapshot and browser_type to type hello into the Search input.');

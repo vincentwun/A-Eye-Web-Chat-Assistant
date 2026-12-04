@@ -42,7 +42,7 @@ test('React options loads and saves existing settings, including custom models',
     assert.equal(openRouterModel.value, 'custom');
     assert.equal(document.getElementById('custom-openrouter-model-input').value, 'qwen/qwen3.5-9b');
     assert.deepEqual([...openRouterModel.options].map(option => option.value), [
-      'google/gemma-4-26b-a4b-it', 'google/gemma-4-31b-it', 'google/gemma-3-4b-it', 'custom',
+      'nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'custom',
     ]);
     const openRouterChoice = document.getElementById('cloud-select-openrouter');
     openRouterChoice.checked = true;
@@ -54,10 +54,10 @@ test('React options loads and saves existing settings, including custom models',
     assert.equal(stored.apiSettings.openRouterApiKey, 'openrouter-secret');
     assert.equal(stored.apiSettings.openRouterModelName, 'qwen/qwen3.5-9b');
     for (const option of openRouterModel.options) option.selected = false;
-    [...openRouterModel.options].find(option => option.value === 'google/gemma-4-31b-it').selected = true;
+    [...openRouterModel.options].find(option => option.value === 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free').selected = true;
     openRouterModel.dispatchEvent(new window.Event('change', { bubbles: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.equal(stored.apiSettings.openRouterModelName, 'google/gemma-4-31b-it');
+    assert.equal(stored.apiSettings.openRouterModelName, 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free');
     assert.match(document.getElementById('custom-openrouter-model-container').className, /hidden/);
     for (const option of openRouterModel.options) option.selected = false;
     [...openRouterModel.options].find(option => option.value === 'custom').selected = true;
@@ -69,6 +69,13 @@ test('React options loads and saves existing settings, including custom models',
     customOpenRouter.dispatchEvent(new window.Event('focusout', { bubbles: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(stored.apiSettings.openRouterModelName, 'provider/custom-model');
+    const cloudflare = document.getElementById('cloud-select-cloudflare');
+    cloudflare.checked = true; cloudflare.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.cloudProvider, 'cloudflare');
+    assert.equal(document.getElementById('cloudflare-model-name-select').value, '@cf/google/gemma-4-26b-a4b-it');
+    openRouterChoice.checked = true; openRouterChoice.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
     const geminiModel = document.getElementById('cloud-model-name-input');
     assert.equal(geminiModel.value, 'existing-model-id');
     assert.deepEqual([...geminiModel.options].map(option => option.value), ['existing-model-id', 'gemini-2.5-flash']);

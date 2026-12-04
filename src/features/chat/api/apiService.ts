@@ -1,6 +1,7 @@
 import { sendOllamaRequest } from './ollamaApi.ts';
 import { sendGeminiNanoRequest } from './geminiNanoApi.ts';
 import { sendGeminiRequest } from './geminiApi.ts';
+import { sendCloudflareRequest } from './cloudflareApi.ts';
 import { sendOpenRouterRequest } from './openrouterApi.ts';
 import type { defaultApiSettings } from '../../settings/apiRoute.ts';
 
@@ -122,6 +123,8 @@ export class ApiService {
             } else if (apiConfig.activeApiMode === 'cloud') {
                 if (apiConfig.cloudProvider === 'gemini' && apiConfig.cloudApiMethod === 'proxy') {
                     responseContent = await sendGeminiRequest(apiConfig, standardMessages, mimeType);
+                } else if (apiConfig.cloudProvider === 'cloudflare') {
+                    responseContent = await sendCloudflareRequest(apiConfig, standardMessages, mimeType);
                 } else if (apiConfig.cloudProvider === 'openrouter') {
                     responseContent = await sendOpenRouterRequest(apiConfig, standardMessages, mimeType);
                 } else {

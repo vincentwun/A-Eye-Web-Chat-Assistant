@@ -1,3 +1,5 @@
+import { tabScope } from './tabScope.ts';
+
 type Tab = { id?: number; url?: string; status?: string };
 type Tabs = { get(id: number): Promise<Tab>; update(id: number, changes: { url: string }): Promise<unknown> };
 
@@ -15,7 +17,7 @@ export async function navigateBoundTab(
     }
     if (task.signal?.aborted) return failure('CANCELLED', 'Task cancelled.');
     const before = await tabs.get(task.tabId);
-    if (before.id !== task.tabId || !before.url || new URL(before.url).origin !== task.origin) {
+    if (before.id !== task.tabId || !before.url || tabScope(before.url) !== task.origin) {
       return failure('SCOPE_CHANGED', 'The authorized tab is no longer in scope.');
     }
     if (task.signal?.aborted) return failure('CANCELLED', 'Task cancelled.');

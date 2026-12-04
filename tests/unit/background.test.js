@@ -20,7 +20,8 @@ test('background initializes missing defaults, opens the side panel and routes s
     registerBackgroundListeners();
     assert.deepEqual(panelBehavior, { openPanelOnActionClick: true });
     await listeners.installed({ reason: 'install' });
-    assert.equal(saved.apiSettings, undefined);
+    assert.equal(saved.apiSettings.openRouterModelName, 'nvidia/nemotron-3.5-super-vl:free');
+    assert.equal(saved.apiSettings.openRouterModelsMigrated, true);
     assert.ok(saved.userPrompts);
     assert.ok(saved['aeye-voice-settings']);
     listeners.command('toggle-api-mode');
@@ -69,9 +70,12 @@ test('extension update removes the retired API key while preserving proxy settin
   try {
     registerBackgroundListeners();
     await installed({ reason: 'update' });
-    assert.deepEqual(data.apiSettings, { cloudProvider: 'gemini', cloudApiMethod: 'proxy', gcpApiKey: 'keep', cloudProxyUrl: 'https://proxy.invalid' });
+    assert.deepEqual(data.apiSettings, { cloudProvider: 'gemini', cloudApiMethod: 'proxy', gcpApiKey: 'keep', cloudProxyUrl: 'https://proxy.invalid', openRouterModelName: 'nvidia/nemotron-3.5-super-vl:free', openRouterModelsMigrated: true });
     data.apiSettings = { cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'old', openRouterApiKey: 'keep' };
     await installed({ reason: 'update' });
-    assert.deepEqual(data.apiSettings, { cloudProvider: 'openrouter', cloudApiMethod: 'direct', openRouterApiKey: 'keep' });
+    assert.deepEqual(data.apiSettings, { cloudProvider: 'openrouter', cloudApiMethod: 'direct', openRouterApiKey: 'keep', openRouterModelName: 'nvidia/nemotron-3.5-super-vl:free', openRouterModelsMigrated: true });
+    data.apiSettings.openRouterModelName = 'custom/model';
+    await installed({ reason: 'update' });
+    assert.equal(data.apiSettings.openRouterModelName, 'custom/model');
   } finally { delete globalThis.chrome; }
 });

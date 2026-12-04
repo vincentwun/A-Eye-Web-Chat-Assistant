@@ -40,6 +40,13 @@ export const serviceConfigurations = {
             messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
             speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
         },
+        cloudflare: {
+            serviceName: 'Cloudflare Workers AI',
+            requiredFields: ['cloudflareAuthToken', 'cloudflareAccountId', 'cloudflareModelName'],
+            labels: { cloudflareAuthToken: 'Cloudflare Auth Token', cloudflareAccountId: 'Cloudflare Account ID', cloudflareModelName: 'Cloudflare Model ID' },
+            messageTemplate: '[FIELD_LABEL] is missing. Please configure in Options page.',
+            speechTemplate: '[SERVICE_NAME] settings missing: [FIELD_LABEL].'
+        },
         openrouter: {
             serviceName: 'OpenRouter',
             requiredFields: ['openRouterApiKey', 'openRouterModelName'],
@@ -62,7 +69,10 @@ export const defaultApiSettings = {
     cloudApiMethod: 'proxy',
     cloudModelName: 'gemini-2.5-flash',
     openRouterApiKey: '',
-    openRouterModelName: '',
+    openRouterModelName: 'nvidia/nemotron-3.5-super-vl:free',
+    cloudflareAuthToken: '',
+    cloudflareAccountId: '',
+    cloudflareModelName: '@cf/google/gemma-4-26b-a4b-it',
 
     cloudProxyUrl: '',
     gcpApiKey: '',

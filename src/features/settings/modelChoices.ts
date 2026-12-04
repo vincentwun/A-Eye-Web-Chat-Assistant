@@ -7,8 +7,9 @@ export const lmstudioModels = {
   Qwen: ['qwen/qwen3.5-2b', 'qwen/qwen3.5-4b', 'qwen/qwen3.5-9b', 'qwen/qwen3.5-27b', 'qwen/qwen3.5-35b-a3b'],
 };
 export const openRouterModels = {
-  Gemma: ['google/gemma-4-26b-a4b-it', 'google/gemma-4-31b-it', 'google/gemma-3-4b-it'],
+  NVIDIA: ['nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'],
 };
+export const cloudflareModels = { Google: ['@cf/google/gemma-4-26b-a4b-it'] };
 export function isCustomModel(groups: Record<string, string[]>, value: string) {
   return !Object.values(groups).some(models => models.includes(value));
 }
