@@ -27,7 +27,7 @@
 
 ---
 
-A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano、Ollama 和 LM Studio）或功能強大的雲端 AI 服務（Vertex AI 和 OpenRouter）。
+A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變得更輕鬆、更無障礙，尤其適合視障使用者。透過直觀的 AI 聊天、強大的螢幕分析以及全面的語音控制，它將徹底改變您與網路互動的方式。您可以自由選擇注重隱私的本地 AI 服務（Gemini Nano、Ollama 和 LM Studio）或功能強大的雲端 AI 服務（Vertex AI、OpenRouter 和 Cloudflare Workers AI）。
 
 ### 系統架構
 
@@ -36,14 +36,14 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 #### 技術堆疊
 
 - **Client-side（客戶端）：** React + TypeScript、WXT（Manifest V3）、Vercel AI SDK、Zod、Gemini Nano（Chrome Prompt API）
-- **Server-side（伺服器端）：** Ollama、LM Studio、OpenRouter、選用的 Gemini 代理（API Gateway → Cloud Functions → Vertex AI）
+- **Server-side（伺服器端）：** Ollama、LM Studio、OpenRouter、Cloudflare Workers AI、選用的 Gemini 代理（API Gateway → Cloud Functions → Vertex AI）
 
 ## 主要功能
 
 -   **AI 螢幕分析**：透過分析螢幕截圖或網頁全文，即時理解頁面內容，支援 Gemini 及本地大型語言模型。
 -   **全面語音控制**：使用您的聲音來導航、提問並控制瀏覽器。
 -   **雙 AI 模式**：只需一鍵，即可在強大的雲端 AI 與保障隱私的本地 AI 之間輕鬆切換。
--   **網頁互動**：直接告訴 AI，讓它幫您點擊按鈕或輸入文字（例如：「點擊登入按鈕」、「在搜尋欄輸入『你好世界』」）。
+-   **瀏覽器操作**：請 AI 導覽、讀取網頁、點擊、輸入文字或使用導覽鍵。需要 Ollama、OpenRouter 或 Cloudflare Workers AI 上支援工具呼叫的模型。
 -   **跨平台支援**：完美運行於安裝了 Google Chrome 的 Windows、macOS 及 Linux 電腦。
 
 ## 開始使用
@@ -134,6 +134,17 @@ A-Eye 是一款免費、開源的 Chrome 擴充功能，旨在讓網頁瀏覽變
 
 ---
 
+#### OpenRouter API 金鑰
+1. 在 [OpenRouter Keys](https://openrouter.ai/keys) 建立 API 金鑰。
+2. 在擴充功能的 **設定** 中選擇 **OpenRouter**，輸入金鑰及模型 ID。
+3. 可選擇使用 **Test Tool Calling** 測試模型；瀏覽器操作不需要此測試。
+
+---
+#### [Cloudflare Workers AI](https://www.cloudflare.com/products/workers-ai/)
+1. 建立具備 Workers AI 權限的 Cloudflare API token，並取得帳戶 ID。
+2. 在 **設定** 中選擇 **Cloudflare Workers AI**，輸入 token、帳戶 ID 及模型 ID。
+
+---
 
 #### 雲端平台：Google Cloud Platform (Vertex AI)
 適合想自行管理 GCP 基礎設施的進階使用者。詳細步驟請參閱 [A-Eye-Web-Chat-Assistant-Cloud-Infra](./gcp/)。
