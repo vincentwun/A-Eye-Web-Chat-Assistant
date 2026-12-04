@@ -9,15 +9,15 @@ test('legacy Mistral selection is preserved so the UI can report it unsupported'
 
 test('supported cloud service choices preserve the existing storage mapping', () => {
   for (const [choice, settings] of [
-    ['gemini', { cloudProvider: 'gemini', cloudApiMethod: 'direct' }],
     ['gateway', { cloudProvider: 'gemini', cloudApiMethod: 'proxy' }],
   ]) {
     assert.deepEqual(cloudSettingsFromSelection(choice), settings);
     assert.equal(cloudSelectionFromSettings(settings.cloudProvider, settings.cloudApiMethod ?? 'proxy'), choice);
   }
-  assert.deepEqual(cloudSettingsFromSelection(null), { cloudProvider: 'gemini', cloudApiMethod: 'direct' });
+  assert.deepEqual(cloudSettingsFromSelection(null), { cloudProvider: 'openrouter' });
   assert.equal(cloudSelectionFromSettings('unknown', 'proxy'), 'unknown');
   assert.deepEqual(cloudSettingsFromSelection('unknown'), { cloudProvider: 'unknown' });
   assert.deepEqual(cloudSettingsFromSelection('openrouter'), { cloudProvider: 'openrouter' });
   assert.equal(cloudSelectionFromSettings('openrouter', 'direct'), 'openrouter');
+  assert.equal(cloudSelectionFromSettings('gemini', 'direct'), 'openrouter');
 });

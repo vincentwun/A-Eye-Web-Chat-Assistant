@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { tabScope } from '../features/browser-agent/tabScope.ts';
 import { navigateBoundTab } from '../features/browser-agent/boundNavigation.ts';
 import { createExecutionQueue, ExecutionQueueError } from '../features/browser-agent/executionQueue.ts';
 import { snapshotPage, interactWithReference } from '../features/browser-agent/agentSnapshot.ts';
@@ -46,13 +47,13 @@ export function createAgentDispatcher(options: { extensionId: string; sidePanelU
       busy.add(tabId);
       try {
         const tab = await createExecutionQueue({ timeoutMs: options.operationTimeoutMs })(() => options.tabs.get(tabId));
-        const url = new URL(tab.url ?? '');
-        if (tab.id !== tabId || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid tab');
+        const scope = tabScope(tab.url ?? '');
+        if (tab.id !== tabId || !scope) throw new Error('Invalid tab');
         const taskId = crypto.randomUUID();
         const controller = new AbortController();
-        const task: Task = { tabId, origin: url.origin, allowedOrigins: [...new Set([url.origin, ...(opening.data.allowedOrigins || [])])], controller, run: createExecutionQueue({ signal: controller.signal, timeoutMs: options.operationTimeoutMs }), pending: 0, active: 0, failures: 0, closed: false, timer: setTimeout(() => close(taskId, task), options.taskTimeoutMs ?? 120_000) };
+        const task: Task = { tabId, origin: scope, allowedOrigins: [...new Set([...(scope.startsWith('http') ? [scope] : []), ...(opening.data.allowedOrigins || [])])], controller, run: createExecutionQueue({ signal: controller.signal, timeoutMs: options.operationTimeoutMs }), pending: 0, active: 0, failures: 0, closed: false, timer: setTimeout(() => close(taskId, task), options.taskTimeoutMs ?? 120_000) };
         tasks.set(taskId, task);
-        return { ok: true as const, data: { taskId, tabId, origin: url.origin } };
+        return { ok: true as const, data: { taskId, tabId, origin: scope } };
       } catch (error) {
         busy.delete(tabId);
         if (error instanceof ExecutionQueueError) return failure(error.code, error.message);

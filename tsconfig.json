@@ -9,7 +9,7 @@
     "allowImportingTsExtensions": true,
     "types": ["chrome"],
     "noEmit": true,
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2022", "DOM", "ESNext.Disposable"],
     "skipLibCheck": true
   },
   "include": [

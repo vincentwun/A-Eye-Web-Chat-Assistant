@@ -20,7 +20,8 @@ test('background initializes missing defaults, opens the side panel and routes s
     registerBackgroundListeners();
     assert.deepEqual(panelBehavior, { openPanelOnActionClick: true });
     await listeners.installed({ reason: 'install' });
-    assert.equal(saved.apiSettings, undefined);
+    assert.equal(saved.apiSettings.openRouterModelName, 'nvidia/nemotron-3.5-super-vl:free');
+    assert.equal(saved.apiSettings.openRouterModelsMigrated, true);
     assert.ok(saved.userPrompts);
     assert.ok(saved['aeye-voice-settings']);
     listeners.command('toggle-api-mode');
@@ -53,5 +54,28 @@ test('background dispatches agent messages only for a trusted side panel', async
     const started = await send({ type: 'agentStart', tabId: 7 }, panel);
     assert.equal(started.ok, true);
     assert.equal((await send({ type: 'agentCancel', taskId: started.data.taskId }, panel)).ok, true);
+  } finally { delete globalThis.chrome; }
+});
+
+
+test('extension update removes the retired API key while preserving proxy settings', async () => {
+  const { registerBackgroundListeners } = await import('../../src/background/backgroundRuntime.ts');
+  let installed;
+  let data = { apiSettings: { cloudProvider: 'gemini', cloudApiMethod: 'proxy', cloudApiKey: 'old', gcpApiKey: 'keep', cloudProxyUrl: 'https://proxy.invalid' }, userPrompts: {}, 'aeye-voice-settings': {} };
+  globalThis.chrome = {
+    runtime: { id: 'ext', getURL: path => path, getManifest: () => ({ version: 'test' }), onInstalled: { addListener: fn => { installed = fn; } }, onMessage: { addListener() {} } },
+    storage: { local: { get: async () => structuredClone(data), set: async value => { Object.assign(data, value); } } },
+    tabs: {}, scripting: {}, sidePanel: { setPanelBehavior() {} }, commands: { onCommand: { addListener() {} } },
+  };
+  try {
+    registerBackgroundListeners();
+    await installed({ reason: 'update' });
+    assert.deepEqual(data.apiSettings, { cloudProvider: 'gemini', cloudApiMethod: 'proxy', gcpApiKey: 'keep', cloudProxyUrl: 'https://proxy.invalid', openRouterModelName: 'nvidia/nemotron-3.5-super-vl:free', openRouterModelsMigrated: true });
+    data.apiSettings = { cloudProvider: 'gemini', cloudApiMethod: 'direct', cloudApiKey: 'old', openRouterApiKey: 'keep' };
+    await installed({ reason: 'update' });
+    assert.deepEqual(data.apiSettings, { cloudProvider: 'openrouter', cloudApiMethod: 'direct', openRouterApiKey: 'keep', openRouterModelName: 'nvidia/nemotron-3.5-super-vl:free', openRouterModelsMigrated: true });
+    data.apiSettings.openRouterModelName = 'custom/model';
+    await installed({ reason: 'update' });
+    assert.equal(data.apiSettings.openRouterModelName, 'custom/model');
   } finally { delete globalThis.chrome; }
 });

@@ -6,12 +6,25 @@ const navigationResult = z.union([z.object({ ok: z.literal(true), data: z.object
 
 export function userRequestedOrigins(text: string) {
   const origins = new Set<string>();
-  for (const match of text.matchAll(/https?:\/\/[^\s<>"'`]+/gi)) {
+  for (const match of text.matchAll(/https?:\/\/[^\s<>"'`]+|(?<![\w@./:-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?::\d{1,5})?(?:\/[^\s<>"'`]*)?/gi)) {
     try {
-      const url = new URL(match[0].replace(/[.,;!?\])}]+$/, ''));
-      if (!url.username && !url.password && ['http:', 'https:'].includes(url.protocol)) origins.add(url.origin);
+      const target = match[0].replace(/[.,;!?\])}]+$/, '');
+      const bareDomain = !/^https?:\/\//i.test(target);
+      const url = new URL(bareDomain ? `https://${target}` : target);
+      if (!url.username && !url.password && ['http:', 'https:'].includes(url.protocol)) {
+        origins.add(url.origin);
+        if (bareDomain && !url.hostname.startsWith('www.') && origins.size < 5) {
+          url.hostname = `www.${url.hostname}`;
+          origins.add(url.origin);
+        }
+      }
     } catch { /* Ignore malformed URLs. */ }
     if (origins.size >= 5) break;
+  }
+  if (/(?<![\w@./-])(?:hko|hong kong observatory)(?![\w@.-])/i.test(text)) {
+    for (const origin of ['https://hko.gov.hk', 'https://www.hko.gov.hk']) {
+      if (origins.size < 5) origins.add(origin);
+    }
   }
   return [...origins];
 }

@@ -229,3 +229,35 @@ test('a task may navigate to an explicitly authorized origin and bind subsequent
   assert.equal(page.data.title, 'https://other.example');
   await dispatch({ type: 'agentCancel', taskId }, panel);
 });
+
+test('an explicit navigation can start from a Chrome new tab without authorizing other origins', async () => {
+  const { createAgentDispatcher } = await import('../../src/background/agentDispatcher.ts');
+  let tab = { id: 7, url: 'chrome://newtab/', status: 'complete' };
+  const tabs = { get: async () => tab, update: async (id, { url }) => { tab = { id, url, status: 'complete' }; } };
+  const dispatcher = createAgentDispatcher({ extensionId: 'ext', sidePanelUrl: 'panel', tabs });
+  const panel = { id: 'ext', url: 'panel' };
+  const started = await dispatcher({ type: 'agentStart', tabId: 7, allowedOrigins: ['https://www.google.com'] }, panel);
+  assert.equal(started.ok, true);
+  const taskId = started.data.taskId;
+  assert.equal((await dispatcher({ type: 'agentExecute', taskId, tool: 'browser_navigate', input: { url: 'https://other.example/' } }, panel)).code, 'SCOPE_REJECTED');
+  const result = await dispatcher({ type: 'agentExecute', taskId, tool: 'browser_navigate', input: { url: 'https://www.google.com/' } }, panel);
+  assert.equal(result.ok, true);
+  await dispatcher({ type: 'agentCancel', taskId }, panel);
+});
+
+test('a blank tab scope cannot authorize a different internal page or inspect a new tab', async () => {
+  const { createAgentDispatcher } = await import('../../src/background/agentDispatcher.ts');
+  let tab = { id: 7, url: 'chrome://settings/', status: 'complete' };
+  let updates = 0;
+  const tabs = { get: async () => tab, update: async () => { updates++; } };
+  const dispatcher = createAgentDispatcher({ extensionId: 'ext', sidePanelUrl: 'panel', tabs });
+  const panel = { id: 'ext', url: 'panel' };
+  assert.equal((await dispatcher({ type: 'agentStart', tabId: 7, allowedOrigins: ['https://www.google.com'] }, panel)).code, 'INVALID_TAB');
+  tab = { ...tab, url: 'chrome://newtab/' };
+  const started = await dispatcher({ type: 'agentStart', tabId: 7, allowedOrigins: ['https://www.google.com'] }, panel);
+  assert.equal(started.ok, true);
+  tab = { ...tab, url: 'about:blank' };
+  const result = await dispatcher({ type: 'agentExecute', taskId: started.data.taskId, tool: 'browser_navigate', input: { url: 'https://www.google.com/' } }, panel);
+  assert.equal(result.code, 'SCOPE_CHANGED');
+  assert.equal(updates, 0);
+});

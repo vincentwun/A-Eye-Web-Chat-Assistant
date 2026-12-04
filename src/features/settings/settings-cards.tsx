@@ -6,10 +6,10 @@ import {
 import { languageOptions } from "./languageOptions";
 import { cloudVisibility, localVisibility } from "./serviceVisibility";
 import { fieldValue, useOptions } from "./optionsContext";
-import { ollamaModels, lmstudioModels } from "./modelChoices";
+import { ollamaModels, lmstudioModels, openRouterModels, cloudflareModels } from "./modelChoices";
 
 type ServiceOption = { id: string; value: string; label: string };
-const geminiModels = ["gemini-2.5-flash", "gemma-4-26b-a4b-it", "gemma-4-31b-it"];
+const geminiModels = ["gemini-2.5-flash"];
 
 function ModelOptions({ groups }: { groups: Record<string, string[]> }) {
   return (
@@ -18,7 +18,7 @@ function ModelOptions({ groups }: { groups: Record<string, string[]> }) {
         <optgroup key={label} label={label}>
           {values.map((value) => (
             <option key={value} value={value}>
-              {value}
+              {value === '@cf/google/gemma-4-26b-a4b-it' ? 'Default: google/gemma-4-26b-a4b-it' : value}
             </option>
           ))}
         </optgroup>
@@ -75,17 +75,21 @@ export function CloudSettings() {
             value={data.cloud}
             onChange={data.setCloud}
             options={[
-              { id: "cloud-select-gemini", value: "gemini", label: "Gemini" },
               {
                 id: "cloud-select-gateway",
                 value: "gateway",
                 label: "Vertex AI",
               },
-              { id: "cloud-select-openrouter", value: "openrouter", label: "OpenRouter" },
+              { id: "cloud-select-cloudflare", value: "cloudflare", label: "Cloudflare Workers AI" },
+              {
+                id: "cloud-select-openrouter",
+                value: "openrouter",
+                label: "OpenRouter",
+              },
             ]}
           />
         </div>
-        {!["gemini", "gateway", "openrouter"].includes(data.cloud) && (
+        {!["gateway", "openrouter", "cloudflare"].includes(data.cloud) && (
           <p>
             Previously selected cloud service is no longer supported. Select a
             service to continue.
@@ -121,20 +125,6 @@ export function CloudSettings() {
             />
           </div>
           <div
-            id="gemini-api-key-container"
-            className={`form-group${visible.geminiKey ? "" : " hidden"}`}
-          >
-            <label htmlFor="cloud-api-key-input">Gemini API Key</label>
-            <input
-              type="password"
-              id="cloud-api-key-input"
-              data-storage-key="cloudApiKey"
-              data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "cloudApiKey")}
-              placeholder="Enter your API Key"
-            />
-          </div>
-          <div
             id="openrouter-api-key-container"
             className={`form-group${visible.openRouter ? "" : " hidden"}`}
           >
@@ -152,15 +142,44 @@ export function CloudSettings() {
             id="openrouter-model-container"
             className={`form-group${visible.openRouter ? "" : " hidden"}`}
           >
-            <label htmlFor="openrouter-model-name-input">OpenRouter Model ID</label>
-            <input
-              type="text"
-              id="openrouter-model-name-input"
+            <label htmlFor="openrouter-model-name-select">
+              OpenRouter Model ID
+            </label>
+            <select
+              id="openrouter-model-name-select"
               data-storage-key="openRouterModelName"
               data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "openRouterModelName")}
-              placeholder="provider/model-name"
-            />
+              defaultValue={data.openRouterCustom ? "custom" : fieldValue(data, "settings", "openRouterModelName")}
+              onChange={(event) => data.setOpenRouterCustom(event.currentTarget.value === "custom")}
+            >
+              <ModelOptions groups={openRouterModels} />
+            </select>
+            <div id="custom-openrouter-model-container" className={data.openRouterCustom ? "" : "hidden"}>
+              <input
+                type="text"
+                id="custom-openrouter-model-input"
+                aria-label="Custom OpenRouter Model ID"
+                defaultValue={data.openRouterCustom ? fieldValue(data, "settings", "openRouterModelName") : ""}
+                placeholder="provider/model-name"
+              />
+            </div>
+          </div>
+          <div className={`form-group${visible.cloudflare ? "" : " hidden"}`}>
+            <label htmlFor="cloudflare-auth-token-input">Cloudflare Auth Token</label>
+            <input type="password" id="cloudflare-auth-token-input" data-storage-key="cloudflareAuthToken" data-storage-type="settings" defaultValue={fieldValue(data, "settings", "cloudflareAuthToken")} />
+          </div>
+          <div className={`form-group${visible.cloudflare ? "" : " hidden"}`}>
+            <label htmlFor="cloudflare-account-id-input">Cloudflare Account ID</label>
+            <input type="text" id="cloudflare-account-id-input" data-storage-key="cloudflareAccountId" data-storage-type="settings" defaultValue={fieldValue(data, "settings", "cloudflareAccountId")} />
+          </div>
+          <div className={`form-group${visible.cloudflare ? "" : " hidden"}`}>
+            <label htmlFor="cloudflare-model-name-select">Cloudflare Model ID</label>
+            <select id="cloudflare-model-name-select" data-storage-key="cloudflareModelName" data-storage-type="settings" defaultValue={data.cloudflareCustom ? "custom" : fieldValue(data, "settings", "cloudflareModelName")} onChange={(event) => data.setCloudflareCustom(event.currentTarget.value === "custom")}>
+              <ModelOptions groups={cloudflareModels} />
+            </select>
+            <div className={data.cloudflareCustom ? "" : "hidden"}>
+              <input type="text" id="custom-cloudflare-model-input" aria-label="Custom Cloudflare Model ID" defaultValue={data.cloudflareCustom ? fieldValue(data, "settings", "cloudflareModelName") : ""} placeholder="@cf/provider/model-name" />
+            </div>
           </div>
           <div
             id="gemini-model-container"
@@ -219,25 +238,18 @@ export function LocalSettings() {
             ]}
           />
         </div>
-        {!['ollama', 'lmstudio', 'gemini-nano'].includes(data.local) && (
-          <p>Previously selected local service is no longer supported. Select a service to continue.</p>
+        {!["ollama", "lmstudio", "gemini-nano"].includes(data.local) && (
+          <p>
+            Previously selected local service is no longer supported. Select a
+            service to continue.
+          </p>
         )}
         <div
           id="ollama-model-container"
           className={visible.ollama ? "" : "hidden"}
         >
           <div className="form-group">
-            <label htmlFor="ollama-url-input">Ollama Server URL</label>
-            <input
-              type="text"
-              id="ollama-url-input"
-              data-storage-key="ollamaApiUrl"
-              data-storage-type="settings"
-              defaultValue={fieldValue(data, "settings", "ollamaApiUrl")}
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="ollama-model-name-select">Ollama Model Name</label>
+            <label htmlFor="ollama-model-name-select">Model Name</label>
             <select
               id="ollama-model-name-select"
               data-storage-key="localMultimodalModel"
@@ -276,7 +288,7 @@ export function LocalSettings() {
         >
           <div className="form-group">
             <label htmlFor="lmstudio-model-name-select">
-              LM Studio Model Name
+              Model Name
             </label>
             <select
               id="lmstudio-model-name-select"

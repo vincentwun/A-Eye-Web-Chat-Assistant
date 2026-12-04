@@ -1,0 +1,82 @@
+<mxfile host="localhost">
+  <diagram id="lm52zrzd-wvtj" name="Page-1">
+    <mxGraphModel dx="904" dy="780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t" parent="1" style="text;fontSize=19;fontStyle=1;fontColor=#122238;align=left;whiteSpace=wrap;html=1;" value="A-Eye Web Chat Assistant Architecture" vertex="1">
+          <mxGeometry height="35" width="700" x="20" y="15" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" parent="1" style="rounded=1;fillColor=#f6fbfd;strokeColor=#9ac5d0;verticalAlign=top;align=left;spacingTop=10;spacingLeft=12;fontStyle=1;container=1;collapsible=0;whiteSpace=wrap;html=1;" value="CLIENT-SIDE · Chrome extension" vertex="1">
+          <mxGeometry height="470" width="300" x="135" y="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="panel" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#e7f6fa;strokeColor=#47a7bd;whiteSpace=wrap;html=1;" value="&lt;b&gt;Side Panel&lt;/b&gt;&lt;br&gt;Chat · voice" vertex="1">
+          <mxGeometry height="60" width="115" x="20" y="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="storage" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#f3ecff;strokeColor=#a080df;whiteSpace=wrap;html=1;" value="&lt;b&gt;Browser Storage&lt;/b&gt;&lt;br&gt;Settings · API keys" vertex="1">
+          <mxGeometry height="60" width="115" x="20" y="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#e7f6fa;strokeColor=#47a7bd;whiteSpace=wrap;html=1;" value="&lt;b&gt;Browser Tools&lt;/b&gt;&lt;br&gt;Page · actions" vertex="1">
+          <mxGeometry height="60" width="115" x="20" y="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="agent" value="&lt;b&gt;AI Request Layer&lt;/b&gt;&lt;br&gt;Chat · tool calling" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#e6f6f1;strokeColor=#52af99;whiteSpace=wrap;html=1;" vertex="1" parent="client"><mxGeometry x="170" y="190" width="115" height="60" as="geometry"/></mxCell>
+        <mxCell id="nano" parent="client" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#e6f6f1;strokeColor=#52af99;whiteSpace=wrap;html=1;" value="&lt;b&gt;Gemini Nano&lt;/b&gt;&lt;br&gt;Chrome on-device" vertex="1">
+          <mxGeometry height="60" width="115" x="170" y="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="server" parent="1" style="rounded=1;fillColor=#fffbf5;strokeColor=#ddb887;verticalAlign=top;align=left;spacingTop=10;spacingLeft=12;fontStyle=1;container=1;collapsible=0;whiteSpace=wrap;html=1;" value="SERVER-SIDE · AI services" vertex="1">
+          <mxGeometry height="470" width="310" x="470" y="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="local" parent="server" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#e6f6f1;strokeColor=#52af99;whiteSpace=wrap;html=1;" value="&lt;b&gt;Local Model Servers&lt;/b&gt;&lt;br&gt;Ollama · LM Studio" vertex="1">
+          <mxGeometry height="60" width="220" x="20" y="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="cloud" value="&lt;b&gt;Cloud AI&lt;/b&gt;&lt;br&gt;OpenRouter · Cloudflare Workers AI" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#fff3e6;strokeColor=#d99b53;whiteSpace=wrap;html=1;" vertex="1" parent="server"><mxGeometry x="20" y="190" width="220" height="60" as="geometry"/></mxCell>
+        <mxCell id="gateway" parent="server" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fillColor=#fff3e6;strokeColor=#d99b53;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;Optional GCP" vertex="1">
+          <mxGeometry height="60" width="75" x="15" y="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="function" parent="server" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fillColor=#fff3e6;strokeColor=#d99b53;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;Cloud&lt;br&gt;Function&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="75" x="115" y="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="vertex" parent="server" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fillColor=#fff3e6;strokeColor=#d99b53;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;Vertex AI&lt;/b&gt;&lt;br&gt;Gemini" vertex="1">
+          <mxGeometry height="60" width="75" x="215" y="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;arcSize=12;strokeWidth=1.5;fontColor=#142238;fontSize=12;fillColor=#f1f3f6;strokeColor=#94a3b8;whiteSpace=wrap;html=1;" value="&lt;b&gt;User&lt;/b&gt;&lt;br&gt;Chat · voice" vertex="1">
+          <mxGeometry height="60" width="90" x="20" y="254" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="Browser-agent models: OpenRouter, Cloudflare Workers AI and Ollama · Other providers support chat" style="text;fontSize=9;fontColor=#64748b;align=left;whiteSpace=wrap;html=1;" vertex="1" parent="1"><mxGeometry x="155" y="550" width="610" height="20" as="geometry"/></mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="panel">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="panel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=0.5;exitY=0;entryX=0.5;entryY=1;html=1;" target="storage" value="Settings">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="panel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="browser" value="Inspect / act">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="panel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="agent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="nano" value="On-device">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=1;exitY=0.2;entryX=0;entryY=0.5;html=1;" target="local" value="Local">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="cloud">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=1;exitY=0.8;entryX=0;entryY=0.5;html=1;" target="gateway" value="Proxy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="function" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="function" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;endArrow=block;fontSize=9;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="vertex" value="">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="toolcall" edge="1" parent="1" source="agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#168b72;endArrow=block;startArrow=block;fontSize=9;exitX=0;exitY=0.8;entryX=1;entryY=0.5;html=1;" target="browser" value="Tool calls">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

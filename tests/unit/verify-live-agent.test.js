@@ -15,7 +15,7 @@ test('live verification reports chat, single tool, sequential tools, and browser
     call('two', 'capability_probe', { value: 'first' }), call('three', 'capability_probe', { value: 'second' }), answer(),
     call('four', 'browser_navigate', { url: 'https://example.com/' }), call('five', 'browser_snapshot', {}), answer(),
   ] });
-  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: 'test' });
+  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: 'test' });
   assert.deepEqual(report, { chat: true, singleTool: true, twoStepTools: true, browserTools: true });
 });
 
@@ -26,7 +26,7 @@ test('live verification fails the browser task when the model navigates to the w
     call('two', 'capability_probe', { value: 'first' }), call('three', 'capability_probe', { value: 'second' }), answer(),
     call('four', 'browser_navigate', { url: 'https://example.com/wrong' }), call('five', 'browser_snapshot', {}), answer(),
   ] });
-  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: 'test' });
+  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: 'test' });
   assert.deepEqual(report, { chat: true, singleTool: true, twoStepTools: true, browserTools: false });
 });
 
@@ -34,6 +34,6 @@ test('live verification reports a failed chat and continues checking other capab
   const { verifyLiveModel } = await import('../../scripts/verify-live-agent.mjs').catch(() => ({}));
   assert.equal(typeof verifyLiveModel, 'function');
   const model = new MockLanguageModelV4({ doGenerate: async () => { throw new Error('network failure'); } });
-  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'gemini', cloudModelName: 'test' });
+  const report = await verifyLiveModel(model, { activeApiMode: 'cloud', cloudProvider: 'openrouter', openRouterModelName: 'test' });
   assert.deepEqual(report, { chat: false, singleTool: false, twoStepTools: false, browserTools: false });
 });

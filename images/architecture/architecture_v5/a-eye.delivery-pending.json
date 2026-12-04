@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "command": "deliver",
-  "status": "pending",
-  "receiptId": "184320f2-997a-4080-a99d-f03a442f37d3",
-  "input": "/home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/candidate.json",
-  "output": "/home/king/projects/A-Eye-Web-Chat-Assistant/.archify/architecture-a-eye-20261202-061217/a-eye.html"
-}

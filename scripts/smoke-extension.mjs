@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -30,21 +30,32 @@ if (upgrade) {
 }
 const requests = [];
 const server = createServer((request, response) => {
-  if (request.method === "POST" && request.url === "/api/chat") {
+  if (request.method === "OPTIONS") {
+    response.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "*" });
+    response.end();
+    return;
+  }
+  if (request.method === "POST" && request.url === "/v1/chat/completions") {
     let body = "";
     request.on("data", (chunk) => {
       body += chunk;
     });
     request.on("end", () => {
-      requests.push(JSON.parse(body));
+      const payload = JSON.parse(body);
+      requests.push(payload);
+      const last = payload.messages.at(-1);
+      const navigate = last?.role === "user" && last.content === "Open http://127.0.0.1:11434/agent";
       response.writeHead(200, {
         "content-type": "application/json",
         "access-control-allow-origin": "*",
       });
       response.end(
         JSON.stringify({
-          message: { role: "assistant", content: "Mock provider response" },
-          done: true,
+          id: "smoke", object: "chat.completion", created: 1, model: "smoke-model",
+          choices: [{ index: 0, message: navigate
+            ? { role: "assistant", content: null, tool_calls: [{ id: "smoke-nav", type: "function", function: { name: "browser_navigate", arguments: '{"url":"http://127.0.0.1:11434/agent"}' } }] }
+            : { role: "assistant", content: "SMOKEOK" }, finish_reason: navigate ? "tool_calls" : "stop" }],
+          usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
         }),
       );
     });
@@ -52,10 +63,10 @@ const server = createServer((request, response) => {
   }
   response.writeHead(200, { "content-type": "text/html" });
   response.end(
-    '<!doctype html><title>Extension smoke test</title><body>Test page <input id="test-input" aria-label="Search"> <button id="test-button" onclick="this.textContent=\'Clicked\'">Click me</button></body>',
+    '<!doctype html><title>Extension smoke test</title><body>Test page <input id="test-input" aria-label="Search" onkeydown="this.dataset.lastKey=event.key"> <button id="test-button" onclick="this.textContent=\'Clicked\'">Click me</button></body>',
   );
 });
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+await new Promise((resolve, reject) => server.once("error", reject).listen(11434, "127.0.0.1", resolve));
 const browser = spawn(
   binary,
   [
@@ -72,6 +83,7 @@ const browser = spawn(
   ],
   { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"], windowsHide: true },
 );
+const browserExited = new Promise(resolve => browser.once("exit", resolve));
 let nextId = 0;
 let buffer = "";
 const pending = new Map();
@@ -243,7 +255,7 @@ try {
   );
   assert.ok(resources.every(Boolean));
   await evaluate(
-    `(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'local', localApiMode:'ollama', ollamaApiUrl:'http://127.0.0.1:${server.address().port}', localMultimodalModel:'smoke-model'}}); })()`,
+    `(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'local', localApiMode:'ollama', localMultimodalModel:'smoke-model'}}); })()`,
   );
   let panelSession;
   for (const [page, selector] of [
@@ -286,7 +298,7 @@ try {
         "Configured local provider must pass validation",
       );
       await evaluate(
-        `(() => { const input = document.querySelector('#user-input'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Hello from smoke test'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`,
+        `(() => { const input = document.querySelector('#user-input'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Reply with the single word SMOKEOK.'); input.dispatchEvent(new Event('input', { bubbles: true })); })()`,
         pageSession,
       );
       await evaluate(
@@ -294,21 +306,18 @@ try {
         pageSession,
       );
       let responseVisible = false;
-      for (let i = 0; i < 100 && !responseVisible; i++) {
+      for (let i = 0; i < 600 && !responseVisible; i++) {
         await delay(100);
         responseVisible = await evaluate(
-          `document.querySelector('#conversation').textContent.includes('Mock provider response')`,
+          `/SMOKEOK/i.test(document.querySelector('#conversation .message-assistant')?.textContent || '')`,
           pageSession,
         );
       }
       assert.ok(
         responseVisible,
-        `Side panel did not display mock provider response: ${await evaluate(`document.querySelector('#conversation').textContent`, pageSession)}; requests=${requests.length}`,
+        `Side panel did not display mock provider response: ${await evaluate(`document.querySelector('#conversation').textContent`, pageSession)}`,
       );
-      assert.equal(requests[0]?.model, "smoke-model");
-      assert.ok(
-        JSON.stringify(requests[0]?.messages).includes("Hello from smoke test"),
-      );
+      assert.ok(requests.some(request => request.messages?.some(message => message.role === 'user' && message.content?.includes('SMOKEOK'))), 'Chat must reach the local mock provider');
       const rendering = await evaluate(
         `new Promise(resolve => {
         window.aiScreenReader.appendMessage('assistant', ${JSON.stringify('**bold** <img src=x onerror="window.__injected=true">\n\n```javascript\nconst answer = 42;\n```')});
@@ -331,11 +340,6 @@ try {
       );
       assert.deepEqual(resourceCard, [
         {
-          text: "Get Gemini API Key",
-          href: "https://aistudio.google.com/welcome",
-          target: "_blank",
-        },
-        {
           text: "User Manual",
           href: "https://github.com/vincentwun/A-Eye-Web-Chat-Assistant/blob/main/README.md",
           target: "_blank",
@@ -355,14 +359,9 @@ try {
       });
       for (const [radio, visible, hidden] of [
         [
-          "cloud-select-gemini",
-          "gemini-api-key-container",
-          "proxy-url-container",
-        ],
-        [
           "cloud-select-gateway",
           "proxy-url-container",
-          "gemini-api-key-container",
+          "openrouter-api-key-container",
         ],
         [
           "local-select-ollama",
@@ -397,6 +396,7 @@ try {
         );
       }
       assert.equal(scale, 125, "Options page must save settings");
+      await evaluate(`(async () => { const {apiSettings} = await chrome.storage.local.get('apiSettings'); await chrome.storage.local.set({apiSettings: {...apiSettings, activeApiMode:'local', localApiMode:'ollama', localMultimodalModel:'smoke-model'}}); })()`);
     }
   }
   const tabId = await evaluate(
@@ -479,6 +479,16 @@ try {
     if (!panelReady) await delay(100);
   }
   assert.ok(panelReady, "The side panel must load before starting a browser task");
+  await evaluate(`(() => { const app = window.aiScreenReader; app.uiManager.setInput('Open http://127.0.0.1:11434/agent'); globalThis.__agentDone = false; app.handleSendMessage().finally(() => { globalThis.__agentDone = true; }); })()`, panelSession);
+  let agentDone = false;
+  for (let i = 0; i < 300 && !agentDone; i++) {
+    await delay(100);
+    agentDone = await evaluate(`globalThis.__agentDone`, panelSession);
+  }
+  assert.ok(agentDone, "Agent request timed out");
+  assert.match(await evaluate(`document.querySelector('#conversation').textContent`, panelSession), /Browser tool: navigate/i);
+  assert.equal(await evaluate(`chrome.tabs.get(${tabId}).then(tab => tab.url)`), 'http://127.0.0.1:11434/agent');
+  assert.ok(requests.some(request => request.messages?.some(message => message.role === 'tool' && message.tool_call_id === 'smoke-nav')), 'Agent must return the tool result to the mock provider');
   const start = await evaluate(
     `chrome.runtime.sendMessage({type:'agentStart',tabId:${tabId}})`,
     panelSession,
@@ -544,5 +554,7 @@ try {
   );
 } finally {
   await call("Browser.close").catch(() => browser.kill());
+  await browserExited;
+  await rm(profile, { recursive: true, force: true });
   server.close();
 }

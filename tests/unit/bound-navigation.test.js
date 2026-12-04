@@ -61,6 +61,14 @@ test('bound navigation can use another origin explicitly authorized for the task
   assert.deepEqual(result, { ok: true, data: { url: 'https://other.example/path' } });
 });
 
+test('navigation accepts a completed redirect to an authorized www origin', async () => {
+  const { navigateBoundTab } = await import('../../src/features/browser-agent/boundNavigation.ts');
+  let updated = false;
+  const tabs = { get: async () => updated ? { id: 7, url: 'https://www.google.com/', status: 'complete' } : { id: 7, url: 'https://example.com/', status: 'complete' }, update: async () => { updated = true; } };
+  const result = await navigateBoundTab({ tabId: 7, origin: 'https://example.com', allowedOrigins: ['https://example.com', 'https://google.com', 'https://www.google.com'] }, 'https://google.com/', tabs);
+  assert.deepEqual(result, { ok: true, data: { url: 'https://www.google.com/' } });
+});
+
 test('cross-origin navigation waits while the authorized tab still reports its previous URL', async () => {
   const { navigateBoundTab } = await import('../../src/features/browser-agent/boundNavigation.ts');
   let updated = false;

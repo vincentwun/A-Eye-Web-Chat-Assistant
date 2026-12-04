@@ -1,3 +1,4 @@
+import { tabScope } from '../browser-agent/tabScope.ts';
 import { VoiceController } from '../voice/voiceControl.ts';
 import { ScreenshotController } from '../browser-agent/screenShot.ts';
 import { ApiService } from './api/apiService.ts';
@@ -14,7 +15,7 @@ import DOMPurify from 'dompurify';
 import { createAgentSession } from './agentSession.ts';
 import { createAgentBrowserExecutor, userRequestedOrigins } from './agentBrowserExecutor.ts';
 import { createAgentModel } from './api/agentProvider.ts';
-import { agentCapabilitiesStorageKey, agentCapabilityKey, isAgentCapabilityVerified } from './api/agentCapability.ts';
+import { agentCapabilityKey } from './api/agentCapability.ts';
 
 export class AIScreenReader {
     private createUIManager: (voice: VoiceController) => PanelViewModel;
@@ -30,7 +31,6 @@ export class AIScreenReader {
     getElementAction!: GetElementAction;
     private agentSession?: ReturnType<typeof createAgentSession>;
     private agentSessionIdentity?: string;
-    private unsupportedAgentNoticeShown = false;
     private requestGeneration = 0;
     constructor(createUIManager: (voice: VoiceController) => PanelViewModel) {
         this.createUIManager = createUIManager;
@@ -230,7 +230,6 @@ export class AIScreenReader {
             this.agentSession?.clear();
             this.agentSession = undefined;
             this.agentSessionIdentity = undefined;
-            this.unsupportedAgentNoticeShown = false;
             this.uiManager.hideThinkingIndicator();
             this.voiceController.stopThinkingSoundLoop();
             this.setProcessing(false);
@@ -299,7 +298,6 @@ export class AIScreenReader {
         this.agentSession?.clear();
         this.agentSession = undefined;
         this.agentSessionIdentity = undefined;
-        this.unsupportedAgentNoticeShown = false;
         await this.stateManager.setActiveApiMode(newMode);
         this.uiManager.updateModeUI(newMode);
         const modeName = newMode === 'local' ? 'Local' : 'Cloud';
@@ -309,8 +307,7 @@ export class AIScreenReader {
 
     async getAgentSession() {
         const config = this.stateManager.getApiConfig();
-        const stored = await chrome.storage.local.get(agentCapabilitiesStorageKey);
-        if (!isAgentCapabilityVerified(config, stored[agentCapabilitiesStorageKey])) {
+        if (!agentCapabilityKey(config)) {
             this.agentSession?.clear();
             this.agentSession = undefined;
             this.agentSessionIdentity = undefined;
@@ -322,7 +319,7 @@ export class AIScreenReader {
         const template = (prompts.system_prompt as Record<string, string>)[promptKey] || '';
         const processed = this._getProcessedSystemPrompt(template);
         const behaviorInstructions = /Auxiliary Tools/i.test(processed) ? processed.split(/(?:WORKFLOW|TOOLS):/i)[0] : processed;
-        const identity = JSON.stringify([agentCapabilityKey(config), config.cloudApiKey, config.openRouterApiKey, responseLanguage, behaviorInstructions]);
+        const identity = JSON.stringify([agentCapabilityKey(config), config.openRouterApiKey, config.cloudflareAuthToken, responseLanguage, behaviorInstructions]);
         if (this.agentSession && identity === this.agentSessionIdentity) return this.agentSession;
         this.agentSession?.clear();
         this.agentSessionIdentity = identity;
@@ -333,8 +330,7 @@ export class AIScreenReader {
             createExecutor: async (signal, userText) => {
                 let tab: chrome.tabs.Tab | undefined;
                 try { [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); } catch { /* Chat remains available without a tab. */ }
-                let origin = '';
-                try { origin = new URL(tab?.url || '').origin; } catch { /* Browser actions will fail closed. */ }
+                const origin = tabScope(tab?.url || '') || ''; 
                 return createAgentBrowserExecutor({
                     tabId: tab?.id || 0,
                     origin,
@@ -394,10 +390,6 @@ export class AIScreenReader {
                     systemPrompt = systemPrompt.split(/(?:WORKFLOW|TOOLS):/i)[0];
                 }
                 systemPrompt += '\nBrowser actions are unavailable in this chat. Answer normally and do not claim to operate the browser.';
-                if (!hasImageContext && !this.unsupportedAgentNoticeShown) {
-                    this.appendMessage('system', 'Browser actions are unavailable for this model until tool calling is verified.');
-                    this.unsupportedAgentNoticeShown = true;
-                }
             }
             const responseContent = agent ? await agent.send(userInput) : await this.apiService.sendRequest(
                 this.stateManager.getApiConfig(),

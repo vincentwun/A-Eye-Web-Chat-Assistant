@@ -29,17 +29,21 @@ test('React options loads and saves existing settings, including custom models',
   let mounted;
   try {
     mounted = await import(bundle.href);
-    for (let attempt = 0; attempt < 100 && !document.getElementById('cloud-api-key-input'); attempt++) {
+    for (let attempt = 0; attempt < 100 && !document.getElementById('openrouter-api-key-input'); attempt++) {
       await new Promise(resolve => setTimeout(resolve, 20));
     }
     const root = document.getElementById('options-root');
-    assert.equal(document.getElementById('cloud-api-key-input').value, 'secret');
+    assert.equal(document.getElementById('cloud-api-key-input'), null);
+    assert.equal(document.getElementById('cloud-select-gemini'), null);
     assert.ok(document.getElementById('cloud-select-openrouter'));
     const openRouterKey = document.getElementById('openrouter-api-key-input');
-    const openRouterModel = document.getElementById('openrouter-model-name-input');
+    const openRouterModel = document.getElementById('openrouter-model-name-select');
     assert.equal(openRouterKey.value, 'openrouter-secret');
-    assert.equal(openRouterModel.value, 'qwen/qwen3.5-9b');
-    assert.match(document.getElementById('openrouter-api-key-container').className, /hidden/);
+    assert.equal(openRouterModel.value, 'custom');
+    assert.equal(document.getElementById('custom-openrouter-model-input').value, 'qwen/qwen3.5-9b');
+    assert.deepEqual([...openRouterModel.options].map(option => option.value), [
+      'nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'custom',
+    ]);
     const openRouterChoice = document.getElementById('cloud-select-openrouter');
     openRouterChoice.checked = true;
     openRouterChoice.dispatchEvent(new window.Event('click', { bubbles: true }));
@@ -49,15 +53,41 @@ test('React options loads and saves existing settings, including custom models',
     assert.equal(stored.apiSettings.cloudProvider, 'openrouter');
     assert.equal(stored.apiSettings.openRouterApiKey, 'openrouter-secret');
     assert.equal(stored.apiSettings.openRouterModelName, 'qwen/qwen3.5-9b');
+    for (const option of openRouterModel.options) option.selected = false;
+    [...openRouterModel.options].find(option => option.value === 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free').selected = true;
+    openRouterModel.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.openRouterModelName, 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free');
+    assert.match(document.getElementById('custom-openrouter-model-container').className, /hidden/);
+    for (const option of openRouterModel.options) option.selected = false;
+    [...openRouterModel.options].find(option => option.value === 'custom').selected = true;
+    openRouterModel.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.doesNotMatch(document.getElementById('custom-openrouter-model-container').className, /hidden/);
+    const customOpenRouter = document.getElementById('custom-openrouter-model-input');
+    customOpenRouter.value = 'provider/custom-model';
+    customOpenRouter.dispatchEvent(new window.Event('focusout', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.openRouterModelName, 'provider/custom-model');
+    const cloudflare = document.getElementById('cloud-select-cloudflare');
+    cloudflare.checked = true; cloudflare.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.cloudProvider, 'cloudflare');
+    assert.equal(document.getElementById('cloudflare-model-name-select').value, '@cf/google/gemma-4-26b-a4b-it');
+    openRouterChoice.checked = true; openRouterChoice.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
     const geminiModel = document.getElementById('cloud-model-name-input');
     assert.equal(geminiModel.value, 'existing-model-id');
-    assert.deepEqual([...geminiModel.options].map(option => option.value), ['existing-model-id', 'gemini-2.5-flash', 'gemma-4-26b-a4b-it', 'gemma-4-31b-it']);
+    assert.deepEqual([...geminiModel.options].map(option => option.value), ['existing-model-id', 'gemini-2.5-flash']);
     assert.equal(document.getElementById('custom-ollama-model-input').value, 'custom-model');
     const ollamaOptions = [...document.getElementById('ollama-model-name-select').options].map(option => option.value);
-    for (const model of ['gemma4:e2b', 'gemma4:e4b', 'gemma4:12b', 'gemma4:26b', 'gemma4:31b', 'qwen3.5:0.8b', 'qwen3.5:2b', 'qwen3.5:4b', 'qwen3.5:9b', 'qwen3.5:27b', 'qwen3.5:35b', 'qwen3.5:122b']) {
+    for (const model of ['gemma4:e2b', 'gemma4:e4b', 'gemma4:12b', 'gemma4:26b', 'gemma4:31bq', 'qwen3.5:2b', 'qwen3.5:4b', 'qwen3.5:9b', 'qwen3.5:27b', 'qwen3.5:35b']) {
       assert.ok(ollamaOptions.includes(model), `${model} must be selectable`);
     }
-    assert.equal(document.getElementById('ollama-url-input').value, 'http://localhost:11434');
+    assert.equal(document.getElementById('ollama-url-input'), null);
+    assert.equal(document.querySelector('label[for="ollama-model-name-select"]').textContent, 'Model Name');
+    assert.equal(document.querySelector('label[for="lmstudio-model-name-select"]').textContent, 'Model Name');
+    assert.ok([...document.getElementById('lmstudio-model-name-select').options].some(option => option.value === 'qwen/qwen3.5-9b'));
     assert.equal(document.getElementById('ui-scale-value').textContent, '120%');
     const testModel = document.getElementById('test-agent-capability');
     assert.ok(testModel);
@@ -68,7 +98,7 @@ test('React options loads and saves existing settings, including custom models',
     assert.equal(document.getElementById('local-select-vllm'), null);
     document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.equal(stored.apiSettings.cloudApiKey, 'secret');
+    assert.equal(stored.apiSettings.cloudProvider, 'openrouter');
     assert.equal(stored.apiSettings.cloudModelName, 'existing-model-id');
     assert.equal(stored.apiSettings.localApiMode, 'vllm');
     assert.equal(stored.apiSettings.localApiUrl, 'http://localhost:8000');
@@ -86,10 +116,24 @@ test('React options loads and saves existing settings, including custom models',
     document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
     assert.equal(stored.apiSettings.localMultimodalModel, 'qwen3.5:9b');
-    [...geminiModel.options].find(option => option.value === 'gemma-4-26b-a4b-it').selected = true;
-    document.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    const lmstudio = document.getElementById('local-select-lmstudio');
+    lmstudio.checked = true;
+    lmstudio.dispatchEvent(new window.Event('click', { bubbles: true }));
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.equal(stored.apiSettings.cloudModelName, 'gemma-4-26b-a4b-it');
+    assert.doesNotMatch(document.getElementById('lmstudio-model-container').className, /hidden/);
+    assert.match(document.getElementById('ollama-model-container').className, /hidden/);
+    const lmSelect = document.getElementById('lmstudio-model-name-select');
+    for (const option of lmSelect.options) option.selected = false;
+    [...lmSelect.options].find(option => option.value === 'qwen/qwen3.5-9b').selected = true;
+    lmSelect.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(stored.apiSettings.lmstudioModelName, 'qwen/qwen3.5-9b');
+    const ollama = document.getElementById('local-select-ollama');
+    ollama.checked = true;
+    ollama.dispatchEvent(new window.Event('click', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(ollamaSelect.value, 'qwen3.5:9b');
+    assert.equal(stored.apiSettings.lmstudioModelName, 'qwen/qwen3.5-9b');
   } finally {
     mounted?.mountedOptions?.unmount();
     await unlink(bundle);

@@ -47,6 +47,21 @@ test('only HTTP(S) origins explicitly present in the user request are authorized
   assert.deepEqual(userRequestedOrigins('Open https://example.com/page and https://other.example/a. Ignore https://name:pass@secret.example/ and javascript:alert(1).'), ['https://example.com', 'https://other.example']);
 });
 
+test('a requested bare domain authorizes its HTTPS and www addresses without treating email as a destination', async () => {
+  const { userRequestedOrigins } = await import('../../src/features/chat/agentBrowserExecutor.ts');
+  assert.deepEqual(userRequestedOrigins('open a new website google.com for me'), ['https://google.com', 'https://www.google.com']);
+  assert.deepEqual(userRequestedOrigins('Email me at person@example.com'), []);
+  assert.deepEqual(userRequestedOrigins('Open ftp://example.com and https://name:pass@secret.example/'), []);
+});
+
+test('a request for the Hong Kong Observatory authorizes only its official website', async () => {
+  const { userRequestedOrigins } = await import('../../src/features/chat/agentBrowserExecutor.ts');
+  assert.deepEqual(userRequestedOrigins('HKO webpage? take me in'), ['https://hko.gov.hk', 'https://www.hko.gov.hk']);
+  assert.deepEqual(userRequestedOrigins('Open the Hong Kong Observatory website'), ['https://hko.gov.hk', 'https://www.hko.gov.hk']);
+  assert.deepEqual(userRequestedOrigins('open shko.example'), ['https://shko.example', 'https://www.shko.example']);
+  assert.deepEqual(userRequestedOrigins('Email hko@example.com'), []);
+});
+
 test('the executor passes only user-authorized origins when starting a task', async () => {
   const { createAgentBrowserExecutor } = await import('../../src/features/chat/agentBrowserExecutor.ts');
   let start;

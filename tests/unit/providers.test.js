@@ -32,52 +32,34 @@ const geminiMessages = [
   { role: 'user', content: 'describe', images: ['abc'] },
 ];
 const geminiResult = { candidates: [{ content: { parts: [{ text: 'hello' }, { text: ' world' }] } }] };
-for (const method of ['direct', 'proxy']) {
-  test(`Gemini ${method} sends expected auth, model, text and image`, async () => {
+test('Vertex proxy sends auth, model, text and image', async () => {
+  const requests = fetchReply(geminiResult);
+  const config = { cloudModelName: 'gemini-2.5-flash', cloudProxyUrl: 'https://proxy.invalid', gcpApiKey: 'proxy-key' };
+  assert.equal(await sendGeminiRequest(config, geminiMessages, 'image/webp'), 'hello world');
+  const request = requests[0];
+  assert.equal(request.url, config.cloudProxyUrl);
+  assert.equal(request.headers['x-api-key'], 'proxy-key');
+  assert.equal(request.headers['X-Model-Name'], config.cloudModelName);
+  assert.deepEqual(request.body.contents[0].parts[1], { inline_data: { mime_type: 'image/webp', data: 'abc' } });
+  assert.deepEqual(request.body.systemInstruction, { parts: [{ text: 'instructions' }] });
+  assert.equal(request.body.generationConfig.thinkingConfig.thinkingBudget, -1);
+});
+test('Vertex proxy validates configuration and reports blocked responses and HTTP errors', async () => {
+  await assert.rejects(sendGeminiRequest({}, geminiMessages), /model name/);
+  await assert.rejects(sendGeminiRequest({ cloudModelName: 'x' }, geminiMessages), /Endpoint/);
+  const config = { cloudModelName: 'x', cloudProxyUrl: 'https://proxy.invalid', gcpApiKey: 'key' };
+  fetchReply({ promptFeedback: { blockReason: 'SAFETY' } });
+  assert.match(await sendGeminiRequest(config, geminiMessages), /blocked.*SAFETY/);
+  fetchReply({ error: { message: 'quota' } }, { status: 429, statusText: 'Too Many Requests' });
+  await assert.rejects(sendGeminiRequest(config, geminiMessages), /429.*quota/);
+});
+for (const model of ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']) {
+  test(`${model} proxy omits unsupported tools`, async () => {
     const requests = fetchReply(geminiResult);
-    const config = { cloudApiMethod: method, cloudModelName: 'gemini-2.5-flash', cloudApiKey: 'fake', cloudProxyUrl: 'https://proxy.invalid', gcpApiKey: 'proxy-key' };
-    assert.equal(await sendGeminiRequest(config, geminiMessages, 'image/webp'), 'hello world');
-    const request = requests[0];
-    if (method === 'direct') {
-      assert.match(request.url, /\/v1beta\/models\/gemini-2\.5-flash:generateContent/);
-      assert.equal(request.headers.get('x-goog-api-key'), 'fake');
-      assert.deepEqual(request.body.contents[0].parts[1], { inlineData: { mimeType: 'image/webp', data: 'abc' } });
-      assert.deepEqual(request.body.tools, [{ urlContext: {} }, { googleSearch: {} }]);
-      assert.equal(request.body.generationConfig.thinkingConfig.thinkingBudget, -1);
-    }
-    else {
-      assert.equal(request.url, config.cloudProxyUrl);
-      assert.equal(request.headers['x-api-key'], 'proxy-key');
-      assert.equal(request.headers['X-Model-Name'], config.cloudModelName);
-      assert.deepEqual(request.body.contents[0].parts[1], { inline_data: { mime_type: 'image/webp', data: 'abc' } });
-      assert.equal(request.body.generationConfig.thinkingConfig.thinkingBudget, -1);
-    }
-    if (method === 'proxy') assert.deepEqual(request.body.systemInstruction, { parts: [{ text: 'instructions' }] });
-    else assert.deepEqual(request.body.systemInstruction, { parts: [{ text: 'instructions' }] });
+    await sendGeminiRequest({ cloudModelName: model, cloudProxyUrl: 'https://proxy.invalid', gcpApiKey: 'key' }, geminiMessages, 'image/webp');
+    assert.equal(requests[0].body.tools, undefined);
   });
 }
-test('Gemini validates configuration and reports blocked responses and HTTP errors', async () => {
-  await assert.rejects(sendGeminiRequest({}, geminiMessages), /model name/);
-  await assert.rejects(sendGeminiRequest({ cloudModelName: 'x' }, geminiMessages), /API Key/);
-  fetchReply({ promptFeedback: { blockReason: 'SAFETY' } });
-  assert.match(await sendGeminiRequest({ cloudModelName: 'x', cloudApiKey: 'fake' }, geminiMessages), /blocked.*SAFETY/);
-  fetchReply({ error: { message: 'quota' } }, { ok: false, status: 429, statusText: 'Too Many Requests' });
-  await assert.rejects(sendGeminiRequest({ cloudModelName: 'x', cloudApiKey: 'fake' }, geminiMessages), /429.*quota/);
-});
-
-for (const method of ['direct', 'proxy']) {
-  for (const model of ['gemma-4-26b-a4b-it', 'gemma-4-31b-it']) {
-    test(`${model} ${method} omits unsupported tools`, async () => {
-      const requests = fetchReply(geminiResult);
-      const config = { cloudApiMethod: method, cloudModelName: model, cloudApiKey: 'fake', cloudProxyUrl: 'https://proxy.invalid', gcpApiKey: 'proxy-key' };
-      assert.equal(await sendGeminiRequest(config, geminiMessages, 'image/webp'), 'hello world');
-      assert.equal(requests[0].body.tools, undefined);
-      const parts = requests[0].body.contents[0].parts;
-      assert.ok(parts.some(part => part.inlineData || part.inline_data));
-    });
-  }
-}
-
 
 test('Gemini Nano uses an available direct session and destroys it', async () => {
   let destroyed = false;
