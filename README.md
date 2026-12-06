@@ -29,7 +29,7 @@
 
 ## Overview
 
-A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Vertex AI and OpenRouter).
+A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Vertex AI, OpenRouter and Cloudflare Workers AI).
 
 A-Eye includes a browser AI agent that uses tool calling to inspect and read pages, navigate to URLs, click elements, enter text, and press supported keys in the authorized browser tab.
 
@@ -40,7 +40,7 @@ A-Eye includes a browser AI agent that uses tool calling to inspect and read pag
 #### Tech Stack
 
 - **Client-side:** React + TypeScript, WXT (Manifest V3), Vercel AI SDK, Zod, Gemini Nano (Chrome Prompt API)
-- **Server-side:** Ollama, LM Studio, OpenRouter, optional Gemini proxy (API Gateway → Cloud Functions → Vertex AI)
+- **Server-side:** Ollama, LM Studio, OpenRouter, Cloudflare Workers AI, optional Gemini proxy (API Gateway → Cloud Functions → Vertex AI)
 
 ## Key Features
 
@@ -48,7 +48,7 @@ A-Eye includes a browser AI agent that uses tool calling to inspect and read pag
 -   **AI Screen Analysis**: Instantly understand webpage content by analyzing screenshots or full-page text with Gemini or local LLMs.
 -   **Full Voice Control**: Use your voice to navigate, ask questions, and control the browser.
 -   **Dual AI Modes**: Switch with a single click between powerful cloud AI and privacy-focused local AI.
--   **Web Page Interaction**: Tell the AI to click buttons or type text for you (e.g., "click the login button", "type 'hello world' in the search bar").
+-   **Browser Actions**: Ask the AI to navigate, read pages, click, type or use navigation keys. Requires a tool-capable model on Ollama, OpenRouter or Cloudflare Workers AI.
 -   **Cross-Platform**: Works on any Windows, macOS, or Linux computer with Google Chrome.
 
 ## Getting Started
@@ -147,6 +147,11 @@ Ideal for maximum power and performance.
 2. In the extension's **Settings**, select **OpenRouter** under Cloud Service.
 3. Paste the key into **OpenRouter API Key** and enter a model ID in **OpenRouter Model ID** (for example, `qwen/qwen3.5-9b`).
 4. Optionally use **Test Tool Calling** to check whether the selected model supports sequential tool calls. Browser tasks do not require this test.
+
+---
+#### [Cloudflare Workers AI](https://www.cloudflare.com/products/workers-ai/)
+1. Create a Cloudflare API token with Workers AI access and find your account ID.
+2. In **Settings**, select **Cloudflare Workers AI** and enter your token, account ID and model ID.
 
 ---
 #### Cloud Platform: Google Cloud Platform (Vertex AI)
