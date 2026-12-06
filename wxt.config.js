@@ -32,7 +32,7 @@ export default defineConfig({
     name: "A-Eye Web Chat Assistant",
     version: "2.0.21",
     description:
-      "Analyzes screen content using local AI (Gemini Nano, Ollama, LM Studio) and cloud AI (Gemini).",
+      "Browse more easily with AI page analysis, voice control, and browser actions. Choose local or cloud AI.",
     icons: {
       16: "icons/icon-16.png",
       32: "icons/icon-32.png",

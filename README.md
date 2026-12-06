@@ -31,6 +31,8 @@
 
 A-Eye is a free, open-source Chrome extension designed to make web browsing easier and more accessible, especially for users with visual impairments. Through intuitive AI chat, powerful screen analysis, and comprehensive voice control, it transforms how you interact with the web. You can freely choose between privacy-focused local AI services (Gemini Nano, Ollama and LM Studio) or cloud AI services (Vertex AI and OpenRouter).
 
+A-Eye includes a browser AI agent that uses tool calling to inspect and read pages, navigate to URLs, click elements, enter text, and press supported keys in the authorized browser tab.
+
 ### Architecture
 
 ![A-Eye architecture overview](images/architecture/architecture_v6.png)
@@ -42,6 +44,7 @@ A-Eye is a free, open-source Chrome extension designed to make web browsing easi
 
 ## Key Features
 
+-   **Browser AI Agent**: Use natural language to carry out browser tasks through AI tool calling.
 -   **AI Screen Analysis**: Instantly understand webpage content by analyzing screenshots or full-page text with Gemini or local LLMs.
 -   **Full Voice Control**: Use your voice to navigate, ask questions, and control the browser.
 -   **Dual AI Modes**: Switch with a single click between powerful cloud AI and privacy-focused local AI.
